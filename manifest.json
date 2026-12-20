@@ -1,0 +1,71 @@
+{
+  "manifest_version": "0.3",
+  "name": "scaza",
+  "display_name": "Scaza",
+  "version": "0.0.0",
+  "description": "Scaza: débitos e inconsistências das contas dos imóveis (água, energia, IPTU, condomínio). Somente leitura.",
+  "author": {
+    "name": "Colaboradores do mcp-imobiliarias",
+    "url": "https://github.com/danielsdian/mcp-imobiliarias"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/danielsdian/mcp-imobiliarias"
+  },
+  "homepage": "https://github.com/danielsdian/mcp-imobiliarias/tree/main/connectors/scaza",
+  "license": "AGPL-3.0-only",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.js"
+      ],
+      "env": {
+        "MCP_TRANSPORTE": "stdio",
+        "SCAZA_USUARIO": "${user_config.usuario}",
+        "SCAZA_SENHA": "${user_config.senha}",
+        "SCAZA_URL": "${user_config.url}"
+      }
+    }
+  },
+  "tools_generated": true,
+  "keywords": [
+    "scaza",
+    "contas",
+    "debitos",
+    "imobiliaria"
+  ],
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=22.0.0"
+    }
+  },
+  "user_config": {
+    "usuario": {
+      "type": "string",
+      "title": "Usuário de integração",
+      "description": "Usuário da API de integração da Scaza.",
+      "required": true
+    },
+    "senha": {
+      "type": "string",
+      "title": "Senha",
+      "description": "Senha do usuário de integração.",
+      "sensitive": true,
+      "required": true
+    },
+    "url": {
+      "type": "string",
+      "title": "URL da API",
+      "description": "Vazio = produção. Para homologação: https://apihomologacao.scaza.com.br/integracao",
+      "required": false
+    }
+  }
+}
