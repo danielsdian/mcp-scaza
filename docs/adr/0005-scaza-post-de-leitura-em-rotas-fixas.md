@@ -1,6 +1,6 @@
 # 0005. POST de leitura em rotas fixas na Scaza
 
-- **Status:** Proposta (aguarda decisão do mantenedor)
+- **Status:** Aceita (decisão do mantenedor, 19/12/2026)
 - **Data:** 2026-12-19
 
 ## Contexto
@@ -24,4 +24,3 @@ O teste de arquitetura (`packages/core/test/arquitetura.test.ts`) aceita `POST` 
 
 - O conector entrega débitos e inconsistências sem módulo de escrita, prévia ou auditoria, porque essas rotas só leem.
 - Uma rota nova da Scaza por `POST` exige mudar `ROTAS_POST`, o teste e esta ADR. Rotas que gravam (cadastro de imóvel e conta, boleto, malote, webhooks) seguem a ADR 0001 e ficam em `escrita/`.
-- Se a decisão for recusada, a v1 fica só com os cadastros por `GET`.
