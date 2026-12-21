@@ -1,6 +1,6 @@
 {
   "name": "@mcp-imobiliarias/scaza",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Conector MCP somente leitura para a API de integração da Scaza (débitos e inconsistências das contas dos imóveis)",
   "type": "module",
   "private": true,
@@ -13,7 +13,7 @@
     "dev": "tsx src/index.ts"
   },
   "dependencies": {
-    "@mcp-imobiliarias/core": "0.7.0",
+    "@mcp-imobiliarias/core": "0.7.1",
     "@modelcontextprotocol/server": "^2.5.0",
     "zod": "^4.6.7"
   }

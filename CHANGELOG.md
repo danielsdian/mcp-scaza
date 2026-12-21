@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.0.1](https://github.com/danielsdian/mcp-imobiliarias/compare/scaza-v1.0.0...scaza-v1.0.1) (2026-12-21)
+
+
+### Corrigido
+
+* **scaza:** lista de imóveis vazia, débitos repetidos e nome do tipo de conta ([#201](https://github.com/danielsdian/mcp-imobiliarias/issues/201)) ([bc6b6a9](https://github.com/danielsdian/mcp-imobiliarias/commit/bc6b6a9513650aa55b9ec363ff6f82a1d473df81fd45d0d20ede67c8aa63bb82))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @mcp-imobiliarias/core bumped from 0.7.0 to 0.7.1
+
 ## 1.0.0 (2026-12-20)
 
 
