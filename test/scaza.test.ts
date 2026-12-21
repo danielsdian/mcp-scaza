@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { ROTAS_POST, ScazaClient } from "../src/client.js";
 import { loadScazaConfig, SCAZA_URL_PADRAO } from "../src/config.js";
-import { scazaTools } from "../src/tools.js";
+import { lista, scazaTools, semRepetidos } from "../src/tools.js";
 
 const BASE = "https://scaza.exemplo.com.br/integracao";
 const CFG = { baseUrl: BASE, usuario: "integracao", senha: "s3nh4-falsa", timeoutMs: 1_000 };
@@ -19,7 +19,7 @@ const IMOVEL = {
   emailCobrancaInquilino: "inquilino@exemplo.com.br",
   nomeCobrancaInquilino: "Fulano de Tal",
   criado: "27/09/2023 09:41:31",
-  contas: [{ id: 246081, criacao: "27/09/2023", login1: "89907675", login2: "", estaInconsistente: true }],
+  contas: [{ id: 246081, tipoId: 6, criacao: "27/09/2023", login1: "89907675", login2: "", estaInconsistente: true }],
 };
 const DEBITOS = [
   { imovelIdIntegracao: 2320, contaId: 246081, valor: 51.5, vencimento: "20/11/2023 12:00:00", ehParcelaUnica: false },
@@ -207,6 +207,34 @@ describe("ferramentas da Scaza", () => {
     });
   });
 
+  it("listar_imoveis_scaza aceita a lista embrulhada num objeto, como a Scaza devolve em produção", async () => {
+    const fetchImpl = scaza();
+    fetchImpl.mockImplementation(async (url: string) =>
+      url.endsWith("/logar")
+        ? ok({ token1: "t" })
+        : ok({
+            quantidade: 2,
+            imoveis: [
+              { id: 290, descricao: "AP0345/1", idIntegracao: 345 },
+              { id: 2, descricao: "Casa" },
+            ],
+          }),
+    );
+    const { porNome } = preparar(fetchImpl);
+    expect(await porNome.listar_imoveis_scaza.run({ busca: "ap0345" })).toEqual({
+      total: 1,
+      imoveis: [{ id: 290, descricao: "AP0345/1", idIntegracao: 345 }],
+    });
+  });
+
+  it("lista e semRepetidos lidam com formatos e repetições", () => {
+    expect(lista(null)).toEqual([]);
+    expect(lista({ total: 0 })).toEqual([]);
+    expect(lista({ nomes: ["a"], itens: [{ id: 1 }, 2] })).toEqual([{ id: 1 }]);
+    const d = { contaId: 1, valor: 10, vencimento: "01/12/2026" };
+    expect(semRepetidos([d, { ...d }, { ...d, valor: 11 }])).toHaveLength(2);
+  });
+
   it("situacao_imovel_scaza junta imóvel, débitos e inconsistências sem logins nem dados do inquilino", async () => {
     const { fetchImpl, porNome } = preparar();
     const r = await porNome.situacao_imovel_scaza.run({ idIntegracao: 2320, somenteInadimplentes: true });
@@ -218,7 +246,7 @@ describe("ferramentas da Scaza", () => {
       somenteInadimplentes: true,
     });
     expect(r).toMatchObject({
-      imovel: { idIntegracao: 2320, contas: [{ idConta: 246081, inconsistente: true }] },
+      imovel: { idIntegracao: 2320, contas: [{ idConta: 246081, idTipo: 6, tipo: "Água", inconsistente: true }] },
       debitos: { quantidade: 2, valorTotal: 137.95 },
       inconsistencias: [{ idConta: 246081, tipo: "Energia" }],
     });

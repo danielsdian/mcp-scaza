@@ -14,8 +14,32 @@ import type { ScazaClient } from "./client.js";
 
 type Registro = Record<string, unknown>;
 
-const lista = (v: unknown): Registro[] =>
-  Array.isArray(v) ? v.filter((x): x is Registro => x !== null && typeof x === "object") : [];
+const eRegistro = (x: unknown): x is Registro => x !== null && typeof x === "object" && !Array.isArray(x);
+
+/**
+ * Registros de uma resposta: a própria lista ou, se a Scaza embrulhar a lista num objeto
+ * (como faz listar-imoveis em produção), a primeira propriedade que for uma lista de objetos.
+ */
+export function lista(v: unknown): Registro[] {
+  if (Array.isArray(v)) return v.filter(eRegistro);
+  if (eRegistro(v)) {
+    for (const valor of Object.values(v)) {
+      if (Array.isArray(valor) && valor.some(eRegistro)) return valor.filter(eRegistro);
+    }
+  }
+  return [];
+}
+
+/** Tira registros repetidos idênticos (a Scaza às vezes devolve o mesmo débito duas vezes). */
+export function semRepetidos(itens: Registro[]): Registro[] {
+  const vistos = new Set<string>();
+  return itens.filter((i) => {
+    const chave = JSON.stringify(i);
+    if (vistos.has(chave)) return false;
+    vistos.add(chave);
+    return true;
+  });
+}
 
 const idIntegracao = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 const idsIntegracao = z.array(idIntegracao).max(200).optional().describe("IDs de integração dos imóveis.");
@@ -48,10 +72,11 @@ export function projetarInconsistencia(i: Registro) {
   };
 }
 
-function projetarConta(c: Registro) {
+function projetarConta(c: Registro, tipos: Map<unknown, unknown>) {
   return {
     idConta: c.id,
     idTipo: c.tipoId,
+    tipo: tipos.get(c.tipoId),
     criacao: c.criacao,
     inconsistente: c.estaInconsistente,
     observacao: c.informacoesAdicionais,
@@ -105,16 +130,18 @@ export function scazaTools(client: ScazaClient): ToolDefinition[] {
       },
       run: async (a) => {
         const id = a.idIntegracao as number;
-        const [imovel, debitos, inconsistencias] = await Promise.all([
+        const [imovel, debitos, inconsistencias, tiposDeConta] = await Promise.all([
           client.imovelPorIdIntegracao(id),
           client.consultarDebitos({
             imoveisIdIntegracao: [id],
             somenteInadimplentes: (a.somenteInadimplentes as boolean | undefined) ?? false,
           }),
           client.obterInconsistencias({ imoveisIdIntegracao: [id] }),
+          client.tiposDeConta().catch(() => []),
         ]);
         const i = (imovel ?? {}) as Registro;
-        const listaDebitos = lista(debitos);
+        const listaDebitos = semRepetidos(lista(debitos));
+        const tipos = new Map(lista(tiposDeConta).map((t) => [t.id, t.descricao]));
         return {
           imovel: {
             id: i.id,
@@ -123,7 +150,7 @@ export function scazaTools(client: ScazaClient): ToolDefinition[] {
             grupo: i.grupo,
             criado: i.criado,
             pausado: i.pausado,
-            contas: lista(i.contas).map(projetarConta),
+            contas: lista(i.contas).map((c) => projetarConta(c, tipos)),
           },
           debitos: { ...resumirDebitos(listaDebitos), itens: listaDebitos.map(projetarDebito) },
           inconsistencias: lista(inconsistencias).map(projetarInconsistencia),
@@ -144,14 +171,16 @@ export function scazaTools(client: ScazaClient): ToolDefinition[] {
         limite: z.number().int().min(1).max(1000).optional().describe("Itens devolvidos. Padrão: 100."),
       },
       run: async (a) => {
-        const debitos = lista(
-          await client.consultarDebitos({
-            imoveisIdIntegracao: a.idsIntegracao as number[] | undefined,
-            tiposDeContaId: a.idsTipoConta as number[] | undefined,
-            somenteInadimplentes: a.somenteInadimplentes as boolean | undefined,
-            vencimentoInicio: a.vencimentoInicio as string | undefined,
-            vencimentoFim: a.vencimentoFim as string | undefined,
-          }),
+        const debitos = semRepetidos(
+          lista(
+            await client.consultarDebitos({
+              imoveisIdIntegracao: a.idsIntegracao as number[] | undefined,
+              tiposDeContaId: a.idsTipoConta as number[] | undefined,
+              somenteInadimplentes: a.somenteInadimplentes as boolean | undefined,
+              vencimentoInicio: a.vencimentoInicio as string | undefined,
+              vencimentoFim: a.vencimentoFim as string | undefined,
+            }),
+          ),
         );
         const limite = (a.limite as number | undefined) ?? 100;
         return {

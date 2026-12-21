@@ -15,7 +15,7 @@ Valem para todos os arquivos desta pasta. As regras gerais estão no [`AGENTS.md
 - **Logins dos portais:** imóveis e inconsistências trazem `login1` a `login4` (logins de prefeitura, concessionária, condomínio). As ferramentas nunca os copiam e a máscara do núcleo os esconde.
 - **`contaId`:** a máscara trata o token `conta` como dado bancário. As ferramentas devolvem `idConta`.
 - **Dados do inquilino:** o imóvel traz `nomeCobrancaInquilino` e `emailCobrancaInquilino`; não são copiados.
-- **A confirmar com credencial real:** formato das datas de vencimento no corpo de `consultar-debitos` (o conector envia `AAAA-MM-DD`), validade do token e se `listar-imoveis` pagina (o conector pagina localmente).
+- **Teste real (20/12/2026):** `consultar-debitos` aceita vencimento em `AAAA-MM-DD`; `listar-imoveis` devolve a lista dentro de um objeto, não como lista direta, e a função `lista()` procura a primeira lista de objetos; `consultar-debitos` pode repetir o mesmo débito, e `semRepetidos()` tira cópias idênticas. Ainda sem confirmação: validade do token e se `listar-imoveis` pagina.
 
 ## Validação
 
