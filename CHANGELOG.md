@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.2](https://github.com/danielsdian/mcp-imobiliarias/compare/scaza-v1.0.1...scaza-v1.0.2) (2026-12-21)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @mcp-imobiliarias/core bumped from 0.7.1 to 0.8.0
+
 ## [1.0.1](https://github.com/danielsdian/mcp-imobiliarias/compare/scaza-v1.0.0...scaza-v1.0.1) (2026-12-21)
 
 
