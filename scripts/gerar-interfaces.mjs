@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 danielsdian e colaboradores do mcp-imobiliarias
+// Copyright (C) 2026 danielsdian e colaboradores do mcp-scaza
 /**
  * Gera docs/INTERFACES.md, a referência das interfaces externas: ferramentas MCP (lidas do
  * tools/list real, com toda a escrita ligada), rotas HTTP e variáveis de ambiente (de .env.example).
