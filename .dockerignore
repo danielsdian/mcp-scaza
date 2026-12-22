@@ -1,0 +1,16 @@
+**/node_modules
+**/dist
+dist-mcpb
+scripts
+**/*.tsbuildinfo
+**/test
+**/.env
+**/*.env
+.git
+.github
+*.log
+coverage
+docs
+*.md
+*.jsonl
+.claude/

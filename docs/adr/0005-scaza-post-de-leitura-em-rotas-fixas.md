@@ -11,7 +11,7 @@ A API de integração da Scaza não segue esse formato. O login (`/logar`) e as 
 
 ## Decisão
 
-O cliente `connectors/scaza/src/client.ts` faz `POST` só nessas três rotas, listadas na constante `ROTAS_POST`:
+O cliente `src/client.ts` faz `POST` só nessas três rotas, listadas na constante `ROTAS_POST`:
 
 - o método `postar` recusa qualquer outra rota, e a rota vem do código, nunca do modelo;
 - o `POST` não segue redirecionamento (`redirect: "error"`), como o `getJson()`;
