@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 danielsdian e colaboradores do mcp-imobiliarias
+// Copyright (C) 2026 danielsdian e colaboradores do mcp-scaza
 /**
  * Testes de propriedade (fuzzing) com fast-check: respostas da Scaza geradas aleatoriamente, com
  * campos a mais, logins de portal e dados do inquilino, contra as projeções e a leitura das listas.
