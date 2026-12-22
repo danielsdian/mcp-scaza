@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/danielsdian/mcp-scaza/compare/v1.2.0...v2.0.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* situacao_imovel_scaza agora é consultar_situacao_imovel_scaza. Prompts e automações que chamam o nome antigo precisam ser atualizados.
+
+### Adicionado
+
+* situacao_imovel_scaza passa a consultar_situacao_imovel_scaza ([#22](https://github.com/danielsdian/mcp-scaza/issues/22)) ([ee70ae1](https://github.com/danielsdian/mcp-scaza/commit/ee70ae195ec87795eaef4c737436e9931aa0a2f1))
+
 ## [1.2.0](https://github.com/danielsdian/mcp-scaza/compare/v1.1.0...v1.2.0) (2026-12-22)
 
 
