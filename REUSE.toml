@@ -26,6 +26,7 @@ path = [
   "**/package-lock.json",
   "**/CLAUDE.md",
   ".well-known/security.txt",
+  ".bestpractices.json",
   ".env.example",
   ".claude/**",
   ".github/**",

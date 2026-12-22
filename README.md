@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/danielsdian/mcp-scaza/actions/workflows/ci.yml/badge.svg)](https://github.com/danielsdian/mcp-scaza/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/danielsdian/mcp-scaza/actions/workflows/codeql.yml/badge.svg)](https://github.com/danielsdian/mcp-scaza/actions/workflows/codeql.yml)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/danielsdian/mcp-scaza/badge)](https://scorecard.dev/viewer/?uri=github.com/danielsdian/mcp-scaza)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18577/badge)](https://www.bestpractices.dev/projects/18577) [![OpenSSF Baseline](https://www.bestpractices.dev/projects/18577/baseline)](https://www.bestpractices.dev/projects/18577/baseline-3) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/danielsdian/mcp-scaza/badge)](https://scorecard.dev/viewer/?uri=github.com/danielsdian/mcp-scaza)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=danielsdian_mcp-scaza&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=danielsdian_mcp-scaza)
 [![SLSA 3](https://slsa.dev/images/gh-badge-level3.svg)](https://slsa.dev)
 [![Release](https://img.shields.io/github/v/release/danielsdian/mcp-scaza?label=release&color=blue)](https://github.com/danielsdian/mcp-scaza/releases)
