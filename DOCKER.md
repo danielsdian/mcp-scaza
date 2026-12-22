@@ -8,8 +8,8 @@ Publicadas pelo workflow [`docker.yml`](.github/workflows/docker.yml):
 
 | Tag | Quando muda | Uso |
 | :---- | :---- | :---- |
-| `X.Y.Z` (ex.: `0.13.0`) | Nunca: aponta sempre para a mesma release | **Recomendado no servidor:** você escolhe quando atualizar |
-| `X.Y` e `X` (ex.: `0.13`, `0`) | A cada release compatível daquela linha | Recebe correções sem trocar a tag |
+| `X.Y.Z` (ex.: `1.1.0`) | Nunca: aponta sempre para a mesma release | **Recomendado no servidor:** você escolhe quando atualizar |
+| `X.Y` e `X` (ex.: `1.1`, `1`) | A cada release compatível daquela linha | Recebe correções sem trocar a tag |
 | `latest` | A cada release | Sempre a última release estável |
 | `nightly` | A cada merge na `main` | Testar o que ainda não foi lançado |
 | `sha-<commit>` | A cada merge na `main` | Fixar exatamente um commit, ou voltar atrás |
@@ -116,7 +116,7 @@ Um usuário fora de `MCP_OAUTH_USUARIOS` recebe `403`; token vencido, de outro e
 
 Cada release traz `SHA256SUMS.txt`, SBOM CycloneDX, VEX, proveniência [SLSA Build Level 3](ASSURANCE_CASE.md#conformidade-slsa-build-level-3) e atestado Sigstore do GitHub; a imagem Docker tem SBOM e proveniência do BuildKit.
 
-> **Versões do monorepo:** até `scaza-v1.0.3`, o conector era publicado pelo monorepo. Para essas versões, use `--repo danielsdian/mcp-scaza` (ou `danielsdian/mcp-imobiliarias`, nas mais antigas), os workflows e a `--source-uri` de lá, e a imagem `ghcr.io/danielsdian/mcp-scaza/scaza`.
+> **Versões do monorepo:** até `scaza-v1.0.3`, o conector era publicado pelo monorepo. Para essas versões, use `--repo danielsdian/mcp-superlogica-imobiliarias` (ou `danielsdian/mcp-imobiliarias`, até `scaza-v1.0.2`), os workflows e a `--source-uri` de lá, e a imagem `ghcr.io/danielsdian/mcp-superlogica-imobiliarias/scaza` (ou `ghcr.io/danielsdian/mcp-imobiliarias/scaza`).
 
 ```bash
 sha256sum -c SHA256SUMS.txt --ignore-missing

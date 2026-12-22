@@ -6,7 +6,7 @@ Obrigado pelo interesse em contribuir com o **mcp-scaza**! Correções, melhoria
 
 - Leia o [README](README.md) e as regras em [`AGENTS.md`](AGENTS.md). Elas valem para pessoas e para assistentes de IA.
 - Mudanças grandes (uma ferramenta nova, escrita, um transporte novo) começam por uma issue, para combinar a abordagem antes do trabalho.
-- Mudanças no núcleo (máscara, HTTP, escrita, OAuth) são feitas no [monorepo](https://github.com/danielsdian/mcp-superlogica-imobiliarias), em `packages/core`, e chegam aqui pela atualização da versão do `@danielsdian/mcp-core`.
+- Mudanças no núcleo (máscara, HTTP, escrita, OAuth) são feitas no [mcp-superlogica-imobiliarias](https://github.com/danielsdian/mcp-superlogica-imobiliarias), em `packages/core`, e chegam aqui pela atualização da versão do `@danielsdian/mcp-core`.
 - **Nunca** use dados reais de clientes, inquilinos ou proprietários em issues, testes ou PRs. Use dados fictícios e CPFs/CNPJs de teste.
 
 ## Licença e autoria das contribuições
@@ -51,7 +51,7 @@ npm run build && npx @modelcontextprotocol/inspector node --env-file=.env dist/i
 
 A versão segue o [SemVer](https://semver.org/lang/pt-BR/) e é calculada pelo [release-please](https://github.com/googleapis/release-please) a partir dos títulos dos PRs (merge por squash): `feat` sobe a versão menor; `fix` e `deps` sobem a de correção; `docs`, `ci`, `chore`, `test` e `refactor` não geram release. O merge do PR de release cria a tag `vX.Y.Z`, a release no GitHub (extensão `.mcpb`, SBOM, VEX e proveniência SLSA) e a imagem com as tags `X.Y.Z`, `X.Y`, `X` e `latest`.
 
-As versões anteriores à cisão estão no [monorepo](https://github.com/danielsdian/mcp-superlogica-imobiliarias), com as tags `scaza-vX.Y.Z`, os atestados e o histórico assinado originais ([ADR 0006](docs/adr/0006-cisao-do-monorepo.md)).
+As versões anteriores à cisão estão no [mcp-superlogica-imobiliarias](https://github.com/danielsdian/mcp-superlogica-imobiliarias), com as tags `scaza-vX.Y.Z`, os atestados e o histórico assinado originais ([ADR 0006](docs/adr/0006-cisao-do-monorepo.md)).
 
 ## Política de testes (obrigatória)
 
