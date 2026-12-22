@@ -64,10 +64,10 @@ Tudo o que vem do modelo e das respostas da API é tratado como dado, nunca como
 3. **Dados sensíveis são mascarados antes de sair.** `maskSensitive()` age por nome de campo (CPF, CNPJ, RG, agência, conta, PIX, linha digitável, senha, token) e por conteúdo (CPF/CNPJ em texto livre, com dígito verificador para não esconder telefones). Teste: `mask.test.ts`.
 4. **Tokens não vazam.** Mensagens de erro incluem só o status e um trecho do corpo da resposta, nunca os headers enviados. Teste: `client.test.ts` confere que o token não aparece no erro.
 5. **Nada é armazenado.** Não há banco, cache em disco nem log de respostas. O único estado em memória é o token do login da Scaza, refeito uma vez em 401/403. Os logins dos portais (`login1` a `login4`) nunca são copiados e a máscara os esconde.
-6. **Entradas limitadas.** Todos os argumentos têm esquema zod com tipos e limites (tamanho de texto, `perPage` máximo, formatos de data), e respostas grandes são truncadas (o texto e, nas ferramentas com `outputSchema`, o `structuredContent`, cortado nos mesmos registros).
+6. **Entradas limitadas.** Todos os argumentos têm esquema zod com tipos e limites (tamanho de texto, número máximo de itens, formatos de data), e respostas grandes são truncadas (o texto e, nas ferramentas com `outputSchema`, o `structuredContent`, cortado nos mesmos registros).
 7. **Menor privilégio nas credenciais.** A documentação orienta um usuário da Scaza dedicado à integração.
 8. **Isolamento entre sistemas.** O conector roda em processo (ou container) próprio e recebe só as próprias credenciais; desde a cisão, também vive em repositório próprio, sem código de outros conectores.
-9. **Cadeia de suprimentos.** Poucas dependências de produção (`@modelcontextprotocol/server`, `zod` e `jose`), lockfile versionado, GitHub Actions fixadas por SHA, Dependabot semanal e imagem Docker com usuário sem privilégios.
+9. **Cadeia de suprimentos.** Poucas dependências de produção (`@danielsdian/mcp-core`, `@modelcontextprotocol/server` e `zod`), lockfile versionado, GitHub Actions fixadas por SHA, Dependabot semanal e imagem Docker com usuário sem privilégios.
 
 ## Conformidade SLSA Build Level 3
 
@@ -75,7 +75,7 @@ Os workflows [release.yml](.github/workflows/release.yml) e [docker.yml](.github
 
 | Artefato | Gerador | Proveniência |
 | :---- | :---- | :---- |
-| `.mcpb`, SBOMs, `openvex.json`, `SHA256SUMS.txt` e binários da ponte | `generator_generic_slsa3` | `<tag>.intoto.jsonl` na release |
+| `.mcpb`, SBOMs, `openvex.json`, `SHA256SUMS.txt` | `generator_generic_slsa3` | `<tag>.intoto.jsonl` na release |
 | Imagens Docker | `generator_container_slsa3` | No registro, ligada ao digest |
 
 Antes de anexar à release, o job `anexar-scaza` confere que os arquivos são exatamente os que o gerador assinou (`sha256sum -c` dos sujeitos) e só então emite, também fora do build, o atestado do GitHub (`actions/attest-build-provenance`, pacote em `<tag>.sigstore.json`). O build confere que a tag da release aponta para o commit do evento, que é o que a proveniência descreve. Os geradores são referenciados por tag (`@vX.Y.Z`), não por SHA, porque eles conferem a própria ref para emitir a identidade do builder; é a exceção que o OpenSSF Scorecard (Pinned-Dependencies) aceita. As demais Actions continuam fixadas por SHA completo.
@@ -100,7 +100,7 @@ O conector usa como dependências de produção o núcleo `@danielsdian/mcp-core
 ## Riscos conhecidos
 
 - **Nomes, endereços, telefones, e-mails e valores continuam visíveis**, porque são necessários para o trabalho. Quem implanta decide se isso é adequado ao seu caso.
-- **O modelo vê o que as ferramentas devolvem.** Respostas podem conter texto escrito por terceiros (observações, descrições de leads). O servidor não executa nada com base nisso, mas o cliente (Claude) deve continuar pedindo confirmação ao usuário para ações em outras ferramentas.
+- **O modelo vê o que as ferramentas devolvem.** Respostas podem conter texto escrito por terceiros (observações e descrições das contas). O servidor não executa nada com base nisso, mas o cliente (Claude) deve continuar pedindo confirmação ao usuário para ações em outras ferramentas.
 - **No servidor remoto**, a segurança depende da camada na frente (TLS, autenticação). O OAuth 2.1 do núcleo (`MCP_OAUTH_EMISSOR`) exige JWT de chave assimétrica do provedor, com emissor, audiência e validade conferidos, e usuário na lista `MCP_OAUTH_USUARIOS`; os testes do núcleo cobrem token ausente, vencido, de outro emissor, para outra URL, adulterado, HS256 e usuário fora da lista. Cada usuário tem um limite de chamadas por minuto (`MCP_LIMITE_POR_MINUTO`). Sem OAuth, o segredo no caminho da URL é uma proteção mínima (veja [DOCKER.md](DOCKER.md)).
 
 ## Revisões

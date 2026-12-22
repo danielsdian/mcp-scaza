@@ -20,7 +20,7 @@ Descreva a mudança e cite a issue relacionada (ex.: `Closes #12`).
 ## Checklist
 
 - [ ] `npm run check` passa localmente.
-- [ ] Todos os commits têm sign-off (`git commit -s`) e os arquivos novos têm o cabeçalho SPDX.
+- [ ] Todos os commits têm assinatura verificada e sign-off (`git commit -S -s`) e os arquivos novos têm o cabeçalho SPDX.
 - [ ] Continua somente leitura: só rotas fixas no código (GET, o login e os POST de leitura da ADR 0005); nenhuma URL ou rota vinda do modelo.
 - [ ] Campos sensíveis novos são mascarados e têm teste.
 - [ ] Nenhum token, dado pessoal real ou dado de um ambiente específico (domínio, caminho, nome) foi incluído.

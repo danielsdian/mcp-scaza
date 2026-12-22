@@ -18,7 +18,7 @@ O cliente `src/client.ts` faz `POST` só nessas três rotas, listadas na constan
 - o erro do login não repete o corpo da resposta, e nenhum erro repete o corpo enviado, onde está a senha;
 - os cadastros (imóveis, tipos de conta, grupos) continuam por `getJson()`.
 
-O teste de arquitetura (`packages/core/test/arquitetura.test.ts`) aceita `POST` nesse arquivo só com essas três rotas, um único `method: "POST"` e nenhum `PUT`, `PATCH` ou `DELETE`.
+O teste de arquitetura (`test/repositorio.test.ts`) aceita `POST` nesse arquivo só com essas três rotas, um único `method: "POST"` e nenhum `PUT`, `PATCH` ou `DELETE`.
 
 ## Consequências
 

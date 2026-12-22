@@ -1,6 +1,6 @@
 # Registros de decisões arquiteturais
 
-Os ADRs registram decisões que afetam segurança, isolamento e contratos do sistema. A numeração continua a do monorepo [mcp-superlogica-imobiliarias](https://github.com/danielsdian/mcp-superlogica-imobiliarias/tree/main/docs/adr), onde estão as ADRs que não tratam deste conector. As ADRs 0001, 0002 e 0004 descrevem regras do núcleo `@danielsdian/mcp-core`, que este conector usa.
+Os ADRs registram decisões que afetam segurança, isolamento e contratos do sistema. A numeração continua a do monorepo [mcp-superlogica-imobiliarias](https://github.com/danielsdian/mcp-superlogica-imobiliarias/tree/main/docs/adr), onde estão as ADRs que não tratam deste conector. As ADRs 0001 e 0004 descrevem regras do núcleo `@danielsdian/mcp-core`, que este conector usa.
 
 | Número | Decisão |
 | :---- | :---- |
