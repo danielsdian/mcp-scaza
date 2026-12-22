@@ -2,7 +2,7 @@
 
 Servidor MCP **somente leitura** para a API de integração da [Scaza](https://www.scaza.com.br), que monitora as contas dos imóveis (água, energia, IPTU, condomínio). O Claude consulta débitos em aberto e as contas que a Scaza não consegue ler.
 
-> Imagem Docker `ghcr.io/danielsdian/mcp-imobiliarias/scaza` e extensão `.mcpb` saem a cada release. Os `POST` de leitura seguem a [ADR 0005](../../docs/adr/0005-scaza-post-de-leitura-em-rotas-fixas.md).
+> Imagem Docker `ghcr.io/danielsdian/mcp-superlogica-imobiliarias/scaza` e extensão `.mcpb` saem a cada release. Os `POST` de leitura seguem a [ADR 0005](../../docs/adr/0005-scaza-post-de-leitura-em-rotas-fixas.md).
 
 ## 🧰 Ferramentas
 
