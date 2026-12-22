@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.0](https://github.com/danielsdian/mcp-scaza/compare/v1.0.4...v1.1.0) (2026-12-22)
+
+
+### Adicionado
+
+* descrições e outputSchema revisados pela avaliação do Glama ([#14](https://github.com/danielsdian/mcp-scaza/issues/14)) ([9a54be9](https://github.com/danielsdian/mcp-scaza/commit/9a54be9c3aadefc778355da059df16894cfc9224))
+
+
+### Corrigido
+
+* anuncia a versão do conector no handshake MCP ([#13](https://github.com/danielsdian/mcp-scaza/issues/13)) ([b23f37a](https://github.com/danielsdian/mcp-scaza/commit/b23f37aa231978ff82c86972d3443a798912af89))
+
 ## [1.0.4](https://github.com/danielsdian/mcp-scaza/compare/v1.0.3...v1.0.4) (2026-12-22)
 
 
