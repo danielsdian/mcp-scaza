@@ -27,7 +27,7 @@
     "check": "npm run typecheck && npm run lint && npm test && npm run lint:md && npm run build && node scripts/gerar-interfaces.mjs --conferir"
   },
   "dependencies": {
-    "@mcp-imobiliarias/core": "npm:@danielsdian/mcp-core@0.9.0",
+    "@mcp-imobiliarias/core": "npm:@danielsdian/mcp-core@0.10.0",
     "@modelcontextprotocol/server": "^2.5.0",
     "zod": "^4.6.7"
   },

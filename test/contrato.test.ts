@@ -5,6 +5,7 @@
  * entram no contexto a cada conversa (orçamento de tokens), parâmetros precisam de `.describe()`
  * e as anotações precisam dizer a verdade sobre leitura e escrita.
  */
+import { readFileSync } from "node:fs";
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { describe, expect, it, vi } from "vitest";
 import { createScazaServer } from "../src/server.js";
@@ -100,5 +101,29 @@ describe.each(Object.entries(variantes))("contrato MCP: %s", (_nome, carregar) =
 describe("somente leitura quando a escrita está desligada", () => {
   it.each(SOMENTE_LEITURA)("%s", async (nome) => {
     for (const t of await variantes[nome]()) expect(t.annotations?.readOnlyHint, t.name).toBe(true);
+  });
+});
+
+describe("handshake MCP", () => {
+  it("anuncia a versão do conector, a do package.json, e não a do núcleo", async () => {
+    const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+    const client = new Client({ name: "contrato", version: "0.0.0" });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    await Promise.all([
+      createScazaServer(
+        {
+          baseUrl: "https://scaza.exemplo.com.br",
+          usuario: "u",
+          senha: "s",
+          timeoutMs: 1000,
+          maxResponseChars: 60_000,
+          maskSensitive: true,
+        },
+        nada as never,
+      ).connect(a as never),
+      client.connect(b),
+    ]);
+    expect(client.getServerVersion()).toMatchObject({ name: "scaza", version: pkg.version });
+    await client.close();
   });
 });
