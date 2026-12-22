@@ -42,12 +42,27 @@ export function semRepetidos(itens: Registro[]): Registro[] {
 }
 
 const idIntegracao = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
-const idsIntegracao = z.array(idIntegracao).max(200).optional().describe("IDs de integração dos imóveis.");
-const idsTipoConta = z.array(z.number().int().positive()).max(50).optional().describe("IDs de tipo de conta.");
+const idsIntegracao = z
+  .array(idIntegracao)
+  .max(200)
+  .optional()
+  .describe("IDs de integração dos imóveis (listar_imoveis_scaza).");
+const idsTipoConta = z
+  .array(z.number().int().positive())
+  .max(50)
+  .optional()
+  .describe("IDs de tipo de conta (listar_cadastros_scaza).");
 const data = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/)
   .optional();
+
+/** Registro devolvido (campos já projetados pelo conector). */
+const registro = z.record(z.string(), z.unknown());
+const registros = (campos: string) => z.array(registro).optional().describe(campos);
+const CAMPOS_DEBITO = "Débitos: imovelIdIntegracao, idConta, valor, vencimento (dd/MM/aaaa), parcelaUnica, observacao.";
+const CAMPOS_INCONSISTENCIA =
+  "Contas ilegíveis: idConta, imovelIdIntegracao, imovel, idTipo, tipo, inconsistencia, observacao.";
 
 export function projetarDebito(d: Registro) {
   return {
@@ -94,11 +109,21 @@ export function scazaTools(client: ScazaClient): ToolDefinition[] {
       name: "listar_imoveis_scaza",
       title: "Listar imóveis da Scaza",
       description:
-        "Lista os imóveis cadastrados na Scaza com id, idIntegracao (código usado nas outras ferramentas) e descrição, filtrando por trecho da descrição. Comece por aqui quando não souber o idIntegracao.",
+        "Lista os imóveis da Scaza (id, idIntegracao, descrição) na ordem da API. O conector baixa o catálogo inteiro a cada chamada; busca filtra por trecho da descrição, total conta o que passou no filtro e limite/deslocamento paginam esse resultado. Com o idIntegracao em mãos, use situacao_imovel_scaza.",
+      outputShape: {
+        total: z.number().optional().describe("Imóveis que passaram na busca, antes da página."),
+        imoveis: registros("Imóveis: id, idIntegracao (chave das outras ferramentas), descricao."),
+      },
       inputShape: {
-        busca: z.string().min(1).max(100).optional().describe("Trecho da descrição."),
-        limite: z.number().int().min(1).max(500).optional().describe("Padrão: 50."),
-        deslocamento: z.number().int().min(0).max(100_000).optional().describe("Pular N itens."),
+        busca: z.string().min(1).max(100).optional().describe("Trecho da descrição, sem diferenciar maiúsculas."),
+        limite: z.number().int().min(1).max(500).optional().describe("Itens por página. Padrão: 50."),
+        deslocamento: z
+          .number()
+          .int()
+          .min(0)
+          .max(100_000)
+          .optional()
+          .describe("Itens a pular; some o limite para a próxima página."),
       },
       run: async (a) => {
         const busca = (a.busca as string | undefined)?.toLocaleLowerCase("pt-BR");
@@ -123,10 +148,30 @@ export function scazaTools(client: ScazaClient): ToolDefinition[] {
       name: "situacao_imovel_scaza",
       title: "Situação de um imóvel na Scaza",
       description:
-        "Visão de um imóvel pelo idIntegracao: contas monitoradas, débitos em aberto (com total) e inconsistências de acesso às contas, numa chamada só.",
+        "Mostra um imóvel pelo idIntegracao: contas monitoradas, débitos em aberto (quantidade e total) e contas que a Scaza não consegue ler, em três consultas paralelas. somenteInadimplentes restringe só os débitos e o total. Vários imóveis ou um período: consultar_debitos_scaza; problemas na carteira: listar_inconsistencias_scaza.",
+      outputShape: {
+        imovel: z
+          .looseObject({})
+          .optional()
+          .describe(
+            "id, idIntegracao, descricao, grupo, criado, pausado e contas (idConta, idTipo, tipo, criacao, inconsistente, observacao).",
+          ),
+        debitos: z
+          .looseObject({
+            quantidade: z.number().optional(),
+            valorTotal: z.number().optional(),
+            itens: registros(CAMPOS_DEBITO),
+          })
+          .optional()
+          .describe("Débitos em aberto do imóvel, sem cópias repetidas."),
+        inconsistencias: registros(CAMPOS_INCONSISTENCIA),
+      },
       inputShape: {
-        idIntegracao: idIntegracao.describe("ID de integração do imóvel."),
-        somenteInadimplentes: z.boolean().optional().describe("Só débitos vencidos."),
+        idIntegracao: idIntegracao.describe("ID de integração do imóvel (listar_imoveis_scaza)."),
+        somenteInadimplentes: z
+          .boolean()
+          .optional()
+          .describe("true: só débitos vencidos. Contas e inconsistências não mudam."),
       },
       run: async (a) => {
         const id = a.idIntegracao as number;
@@ -161,14 +206,20 @@ export function scazaTools(client: ScazaClient): ToolDefinition[] {
       name: "consultar_debitos_scaza",
       title: "Consultar débitos na Scaza",
       description:
-        "Débitos das contas dos imóveis (valor, vencimento, conta) com quantidade e valor total, filtrando por imóveis, tipos de conta, período de vencimento ou só os vencidos. Sem filtro de imóvel, varre a carteira toda.",
+        "Lista débitos das contas (valor, vencimento, idConta), sem cópias repetidas, com quantidade e valor total de tudo o que veio. Os filtros vão juntos à API; sem idsIntegracao, varre a carteira toda (lento). limite corta só a lista e marca truncado. Para um imóvel só, use situacao_imovel_scaza.",
+      outputShape: {
+        quantidade: z.number().optional().describe("Débitos encontrados, antes do limite."),
+        valorTotal: z.number().optional().describe("Soma dos valores encontrados, antes do limite."),
+        truncado: z.boolean().optional().describe("true quando havia mais débitos que o limite."),
+        debitos: registros(CAMPOS_DEBITO),
+      },
       inputShape: {
         idsIntegracao,
         idsTipoConta,
-        somenteInadimplentes: z.boolean().optional().describe("Só débitos vencidos."),
-        vencimentoInicio: data.describe("AAAA-MM-DD."),
-        vencimentoFim: data.describe("AAAA-MM-DD."),
-        limite: z.number().int().min(1).max(1000).optional().describe("Itens devolvidos. Padrão: 100."),
+        somenteInadimplentes: z.boolean().optional().describe("true: só débitos vencidos."),
+        vencimentoInicio: data.describe("Vencimento mínimo, AAAA-MM-DD."),
+        vencimentoFim: data.describe("Vencimento máximo, AAAA-MM-DD."),
+        limite: z.number().int().min(1).max(1000).optional().describe("Débitos na lista. Padrão: 100."),
       },
       run: async (a) => {
         const debitos = semRepetidos(
@@ -194,11 +245,15 @@ export function scazaTools(client: ScazaClient): ToolDefinition[] {
       name: "listar_inconsistencias_scaza",
       title: "Listar inconsistências na Scaza",
       description:
-        "Contas que a Scaza não consegue ler (login do portal errado, dado ausente), com imóvel, tipo de conta e o motivo. Os logins nunca são devolvidos.",
+        "Lista as contas que a Scaza não consegue ler (login do portal errado, dado ausente), com imóvel, tipo de conta e motivo, para corrigir cadastros. Os filtros vão juntos à API; sem eles, vem a carteira toda, e total conta tudo antes do limite. Um imóvel só: situacao_imovel_scaza. Os logins nunca são devolvidos.",
+      outputShape: {
+        total: z.number().optional().describe("Contas ilegíveis encontradas, antes do limite."),
+        inconsistencias: registros(CAMPOS_INCONSISTENCIA),
+      },
       inputShape: {
         idsIntegracao,
         idsTipoConta,
-        limite: z.number().int().min(1).max(1000).optional().describe("Padrão: 100."),
+        limite: z.number().int().min(1).max(1000).optional().describe("Contas na lista. Padrão: 100."),
       },
       run: async (a) => {
         const itens = lista(
@@ -218,9 +273,12 @@ export function scazaTools(client: ScazaClient): ToolDefinition[] {
       name: "listar_cadastros_scaza",
       title: "Listar cadastros de apoio da Scaza",
       description:
-        "Tipos de conta (concessionárias, prefeituras, condomínios) ou grupos de imóveis, com os ids usados como filtro nas outras ferramentas.",
+        "Lista os tipos de conta (concessionárias, prefeituras, condomínios) ou os grupos de imóveis, com id, descrição e situação. Use para achar o idsTipoConta de consultar_debitos_scaza e listar_inconsistencias_scaza. cadastro escolhe a lista e busca filtra por trecho na própria API. Volta tudo de uma vez, sem paginação.",
+      outputShape: {
+        itens: registros("Tipos de conta: id, descricao, situacao, emiteBoleto. Grupos: id, descricao, ativo."),
+      },
       inputShape: {
-        cadastro: z.enum(["tipos_conta", "grupos"]).describe("Qual cadastro."),
+        cadastro: z.enum(["tipos_conta", "grupos"]).describe("tipos_conta ou grupos."),
         busca: z.string().min(1).max(100).optional().describe("Trecho da descrição."),
       },
       run: async (a) => {
