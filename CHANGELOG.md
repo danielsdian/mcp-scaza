@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.4](https://github.com/danielsdian/mcp-scaza/compare/v1.0.3...v1.0.4) (2026-12-22)
+
+
+### Testes
+
+* testes de propriedade das projeções e listas com fast-check ([#5](https://github.com/danielsdian/mcp-scaza/issues/5)) ([b50fa29](https://github.com/danielsdian/mcp-scaza/commit/b50fa29e32ffeeae584cd7320c0e1c45ffdf7b60))
+
 ## [1.0.3](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/scaza-v1.0.2...scaza-v1.0.3) (2026-12-22)
 
 
