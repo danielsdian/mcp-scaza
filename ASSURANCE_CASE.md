@@ -4,6 +4,59 @@ Este documento explica por que o conector do Scaza é seguro para o uso a que se
 
 As garantias de HTTP, máscara, escrita e OAuth vêm do núcleo `@danielsdian/mcp-core`, cujo caso de segurança está no [monorepo](https://github.com/danielsdian/mcp-superlogica-imobiliarias/blob/main/ASSURANCE_CASE.md), assim como o das releases anteriores à cisão ([ADR 0006](docs/adr/0006-cisao-do-monorepo.md)).
 
+## Modelo de ameaças
+
+| Ativo | Ameaça | Exemplo |
+| :---- | :---- | :---- |
+| Dados da Scaza | Alteração indevida | Um prompt malicioso numa descrição de conta induz o modelo a tentar mudar um cadastro |
+| Dados pessoais (CPF, CNPJ, conta bancária) | Exposição desnecessária ao modelo | Uma lista de débitos traz o documento de todos os proprietários |
+| Usuário e senha da Scaza e token da sessão | Vazamento | Um erro da API ecoa os headers ou o corpo do login numa mensagem de erro |
+| Logins dos portais das concessionárias (`login1` a `login4`) | Exposição ao modelo | Uma consulta de cadastro devolve as credenciais guardadas na Scaza |
+| Servidor | Uso como proxy para outros hosts | Um argumento com `../` ou uma URL redireciona a chamada |
+| Servidor remoto | Acesso por terceiros | Alguém descobre a URL do conector ou forja um token e consulta os débitos |
+
+## Fronteiras de confiança
+
+```mermaid
+flowchart LR
+  C["Cliente/LLM Claude"]
+  O["Provedor OAuth/JWKS"]
+  M["Conector MCP"]
+  S["API da Scaza"]
+  C -->|"1 argumentos Zod; stdio ou HTTPS"| M
+  C -. "2 autenticação Bearer/OIDC" .-> O
+  M -->|"GET e três POST de leitura em rotas fixas"| S
+  M -->|"Mascaramento LGPD"| C
+```
+
+| Ator ou peça | Confiança | O que pode fazer |
+| :---- | :---- | :---- |
+| Claude (cliente MCP) | Externo | Chama as ferramentas; descrições e observações das contas são texto livre de terceiros e tratadas como dado |
+| Conector MCP | Confiável | Só lê, por rotas fixas; guarda o token da Scaza só em memória e mascara antes de responder |
+| API da Scaza | Externo | Responde com as contas, débitos e inconsistências do usuário de integração |
+| Provedor OAuth e proxy | Infraestrutura de quem implanta | TLS, OAuth 2.1 e limite de chamadas no servidor remoto |
+
+Tudo o que vem do modelo e das respostas da API é tratado como dado, nunca como instrução ou rota.
+
+## Superfície de ataque
+
+| Entrada | Origem | Controle |
+| :---- | :---- | :---- |
+| Argumentos das ferramentas MCP | Modelo (stdio ou `POST /mcp`) | Esquemas zod com tipos e limites; identificadores validados por expressão regular antes de entrar no caminho |
+| Respostas da API da Scaza | Scaza (texto livre de terceiros) | Tratadas como dado; mascaradas antes de sair (inclusive `login1` a `login4`); truncadas por `MCP_MAX_RESPONSE_CHARS` |
+| `POST /mcp`, `GET /healthz` e metadados OAuth (RFC 9728) | Rede, no servidor remoto | Rotas fixas do núcleo (o resto é `404`); com OAuth, JWT assimétrico conferido (emissor, audiência, validade, lista de usuários); sem OAuth, segredo no caminho aplicado pelo proxy; limite por usuário (`MCP_LIMITE_POR_MINUTO`, `429`) |
+| Variáveis de ambiente (`SCAZA_USUARIO`, `SCAZA_SENHA`, `SCAZA_URL`) | Quem implanta | Credenciais só por ambiente; `SCAZA_URL` exige HTTPS; `.env` fora do Git |
+
+## Contramedidas
+
+| Ameaça | Contramedida | Onde se verifica |
+| :---- | :---- | :---- |
+| Alteração indevida | Sem módulo de escrita; `POST` só nas três rotas fixas de leitura e login ([ADR 0005](docs/adr/0005-scaza-post-de-leitura-em-rotas-fixas.md)); sem PUT, PATCH nem DELETE | `scaza.test.ts`, `test/repositorio.test.ts` |
+| Exposição de dados pessoais e dos logins dos portais | `maskSensitive()` do núcleo; projeções só com campos fixos, sem `login1` a `login4` | `mask.test.ts` (núcleo), `propriedades.test.ts` |
+| Vazamento de credenciais e do token | Erros só com status e trecho do corpo, nunca headers; token só em memória, renovado uma vez em 401/403 | `client.test.ts` (núcleo), `scaza.test.ts` |
+| Uso como proxy | Rotas fixas; identificadores validados; sem redirecionamento; sem ferramenta que receba URL | `scaza.test.ts`, `test/repositorio.test.ts` |
+| Acesso por terceiros ao servidor remoto | OAuth 2.1 com JWT assimétrico (ou segredo no caminho via proxy), TLS no proxy, limite por usuário | Testes de OAuth e HTTP do núcleo; [DOCKER.md](DOCKER.md) |
+
 ## Argumentos de segurança
 
 1. **Não há como escrever.** O conector não tem módulo de escrita. Leituras por `GET` passam pelo `getJson()` do núcleo; pela [ADR 0005](docs/adr/0005-scaza-post-de-leitura-em-rotas-fixas.md), login, débitos e inconsistências só existem por `POST`, e o cliente aceita só essas três rotas fixas, sem redirecionamento, sem PUT, PATCH nem DELETE; `scaza.test.ts` e `test/repositorio.test.ts` verificam isso.
