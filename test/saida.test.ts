@@ -47,7 +47,7 @@ async function conectar() {
 
 const CHAMADAS: [string, Record<string, unknown>, string][] = [
   ["listar_imoveis_scaza", {}, "imoveis"],
-  ["situacao_imovel_scaza", { idIntegracao: 10 }, "debitos"],
+  ["consultar_situacao_imovel_scaza", { idIntegracao: 10 }, "debitos"],
   ["consultar_debitos_scaza", { limite: 1 }, "debitos"],
   ["listar_inconsistencias_scaza", {}, "inconsistencias"],
   ["listar_cadastros_scaza", { cadastro: "tipos_conta" }, "itens"],
