@@ -1,5 +1,7 @@
 # 🧾 Conector MCP: Scaza
 
+<img src="docs/assets/icon.svg" alt="" width="96" align="right">
+
 [![CI](https://github.com/danielsdian/mcp-scaza/actions/workflows/ci.yml/badge.svg)](https://github.com/danielsdian/mcp-scaza/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/danielsdian/mcp-scaza/actions/workflows/codeql.yml/badge.svg)](https://github.com/danielsdian/mcp-scaza/actions/workflows/codeql.yml)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18577/badge)](https://www.bestpractices.dev/projects/18577) [![OpenSSF Baseline](https://www.bestpractices.dev/projects/18577/baseline)](https://www.bestpractices.dev/projects/18577/baseline-3) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/danielsdian/mcp-scaza/badge)](https://scorecard.dev/viewer/?uri=github.com/danielsdian/mcp-scaza)
