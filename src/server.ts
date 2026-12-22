@@ -7,6 +7,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { ScazaClient } from "./client.js";
 import type { ScazaServerConfig } from "./config.js";
 import { scazaTools } from "./tools.js";
+import { VERSAO } from "./versao.js";
 
 export const SCAZA_SERVER_NAME = "scaza";
 
@@ -24,5 +25,8 @@ export function createScazaServer(config: ScazaServerConfig, fetchImpl?: FetchLi
 export function fabricaScaza(config: ScazaServerConfig, fetchImpl?: FetchLike): () => McpServer {
   const client = new ScazaClient(config, fetchImpl);
   return () =>
-    createMcpServer({ name: SCAZA_SERVER_NAME, instructions: INSTRUCOES, tools: scazaTools(client) }, config);
+    createMcpServer(
+      { name: SCAZA_SERVER_NAME, version: VERSAO, instructions: INSTRUCOES, tools: scazaTools(client) },
+      config,
+    );
 }
