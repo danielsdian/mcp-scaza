@@ -257,6 +257,28 @@ describe("ferramentas da Scaza", () => {
     expect(texto).toContain("246081");
   });
 
+  it("situacao_imovel_scaza responde sem os nomes dos tipos quando tiposDeConta() falha", async () => {
+    const fetchImpl = scaza();
+    const padrao = fetchImpl.getMockImplementation();
+    fetchImpl.mockImplementation(async (url: string, init?: RequestInit) =>
+      new URL(url).pathname.endsWith("/obter-tipos-de-contas")
+        ? new Response("erro", { status: 500 })
+        : (padrao as NonNullable<typeof padrao>)(url, init),
+    );
+    const { porNome } = preparar(fetchImpl);
+    const r = (await porNome.situacao_imovel_scaza.run({ idIntegracao: 2320 })) as {
+      imovel: { contas: Array<{ idConta: number; idTipo: number; tipo?: string }> };
+      debitos: { quantidade: number };
+      inconsistencias: unknown[];
+    };
+    expect(chamadas(fetchImpl).some((c) => c.url.endsWith("/obter-tipos-de-contas"))).toBe(true);
+    expect(r.imovel.contas).toHaveLength(1);
+    expect(r.imovel.contas[0]).toMatchObject({ idConta: 246081, idTipo: 6 });
+    expect(r.imovel.contas[0].tipo).toBeUndefined();
+    expect(r.debitos.quantidade).toBe(2);
+    expect(r.inconsistencias).toHaveLength(1);
+  });
+
   it("consultar_debitos_scaza envia os filtros, soma tudo e corta no limite", async () => {
     const { fetchImpl, porNome } = preparar();
     const r = (await porNome.consultar_debitos_scaza.run({
