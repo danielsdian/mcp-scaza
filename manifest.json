@@ -5,14 +5,14 @@
   "version": "1.0.3",
   "description": "Scaza: débitos e inconsistências das contas dos imóveis (água, energia, IPTU, condomínio). Somente leitura.",
   "author": {
-    "name": "Colaboradores do mcp-imobiliarias",
-    "url": "https://github.com/danielsdian/mcp-imobiliarias"
+    "name": "Colaboradores do mcp-scaza",
+    "url": "https://github.com/danielsdian/mcp-scaza"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/danielsdian/mcp-imobiliarias"
+    "url": "https://github.com/danielsdian/mcp-scaza"
   },
-  "homepage": "https://github.com/danielsdian/mcp-imobiliarias/tree/main/connectors/scaza",
+  "homepage": "https://github.com/danielsdian/mcp-scaza",
   "license": "AGPL-3.0-only",
   "server": {
     "type": "node",

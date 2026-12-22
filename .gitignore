@@ -1,0 +1,22 @@
+node_modules/
+dist/
+dist-mcpb/
+coverage/
+reports/
+.stryker-tmp/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+*.tsbuildinfo
+*.jsonl
+
+# Saídas locais de avaliação TDQS
+tools-*.json
+relatorio-tools-*.md
+.tdqs/
+
+# Configurações pessoais de agentes
+.claude/*
+!.claude/settings.json

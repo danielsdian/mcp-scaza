@@ -1,0 +1,166 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reuse:
+    name: conformidade SPDX/REUSE
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: fsfe/reuse-action@676e2d560c9a403aa252096d99fcab3e1132b0f5 # v6.0.0
+
+  test:
+    name: test (${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24, 26]
+    steps:
+      # Ações fixadas por SHA completo (segurança da cadeia de suprimentos); o Dependabot atualiza.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: docs/INTERFACES.md em dia com as ferramentas
+        run: node scripts/gerar-interfaces.mjs --conferir
+
+  # Declaração de origem (DCO). Isenções (veja CONTRIBUTING.md):
+  #  - PR cujo autor é o dependabot[bot] (nenhuma pessoa assina o commit);
+  #  - PR de release do release-please, só se a branch for DESTE repositório (um fork não herda a isenção).
+  # Commits de agentes de IA valem com o Signed-off-by de quem os autorizou (.github/dco-autorizados.txt).
+  dco:
+    name: DCO
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'pull_request' &&
+      !(startsWith(github.head_ref, 'release-please--') &&
+        github.event.pull_request.head.repo.full_name == github.repository)
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: scripts/conferir-dco.sh "$BASE_SHA" "$HEAD_SHA"
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          DCO_PR_DE_BOT: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && '1' || '' }}
+          # Autorização do mantenedor para agentes de IA (.github/dco-autorizados.txt): só PR de branch deste repo.
+          DCO_PR_MESMO_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository && '1' || '' }}
+
+  # Depois do merge: o commit de squash na main precisa ter mantido um Signed-off-by de pessoa.
+  # Fica vermelho na main se a assinatura se perdeu (ex.: mensagem do squash trocada pela descrição do PR).
+  dco-main:
+    name: DCO (commit na main)
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'push' &&
+      !startsWith(github.event.head_commit.message, 'chore: release') &&
+      !startsWith(github.event.head_commit.message, 'build(deps') &&
+      !startsWith(github.event.head_commit.message, 'deps')
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: scripts/conferir-dco.sh HEAD~1 HEAD
+        env:
+          DCO_MODO: presenca
+
+  mcpb:
+    name: extensões .mcpb
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # Empacota e sobe o servidor empacotado (tools/list) com credenciais falsas.
+      - run: npm run mcpb
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extensoes-mcpb
+          path: dist-mcpb/*.mcpb
+          retention-days: 14
+
+  # Build repetível: dois clones do mesmo commit, em pastas diferentes, geram pacotes idênticos.
+  build-repetivel:
+    name: build repetível (.mcpb)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: scripts/conferir-build-repetivel.sh
+
+  cobertura:
+    name: cobertura (instruções e ramos)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: TypeScript (vitest, v8)
+        run: npm run coverage
+      - name: Conferir os mínimos
+        run: node scripts/conferir-cobertura.mjs coverage/coverage-summary.json - - - | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # Estilo do código: o job falha em qualquer violação do formatador ou do linter.
+  estilo:
+    name: estilo (TypeScript)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: "TypeScript e JavaScript (Biome: formatador e linter)"
+        run: npm run lint
+
+  docs:
+    name: markdown
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0
+        with:
+          globs: "**/*.md"

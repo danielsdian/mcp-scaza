@@ -5,16 +5,45 @@
   "type": "module",
   "private": true,
   "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=22"
+  },
   "bin": {
     "mcp-scaza": "dist/index.js"
   },
   "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "clean": "rm -rf dist",
     "start": "node dist/index.js",
-    "dev": "tsx src/index.ts"
+    "dev": "tsx src/index.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
+    "test": "vitest run",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "coverage": "vitest run --coverage --coverage.provider=v8 --coverage.include=src/** --coverage.reporter=json-summary --coverage.reporter=text-summary",
+    "lint:md": "npx -y markdownlint-cli2 \"**/*.md\"",
+    "mcpb": "node scripts/empacotar-mcpb.mjs",
+    "interfaces": "node scripts/gerar-interfaces.mjs",
+    "check": "npm run typecheck && npm run lint && npm test && npm run lint:md && npm run build && node scripts/gerar-interfaces.mjs --conferir"
   },
   "dependencies": {
-    "@mcp-imobiliarias/core": "0.9.0",
+    "@mcp-imobiliarias/core": "npm:@danielsdian/mcp-core@0.9.0",
     "@modelcontextprotocol/server": "^2.5.0",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@modelcontextprotocol/client": "^2.5.0",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "5.1.2",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "tar": ">=8.0.2",
+    "glob": ">=14.0.6",
+    "minimatch": ">=11.0.8"
   }
 }
