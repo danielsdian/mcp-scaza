@@ -8,7 +8,7 @@ Conector **MCP do Scaza** para imobiliárias, em TypeScript, sobre o núcleo `@d
 
 1. **Leitura e escrita separadas; escrita com salvaguardas.** Toda leitura HTTP passa por `getJson()` (do núcleo `@mcp-imobiliarias/core/http.js`, só GET); as exceções deste repositório estão em [Exceções](#exceções-de-leitura) e no `test/repositorio.test.ts`. Escrita só em módulos `escrita/`, no modelo do núcleo (`escrita.js`): variável de ambiente própria, operações e pares método/rota fixos, prévia, gravação só com `confirmar` + `idPrevia` após aprovação do usuário, anotações MCP corretas e auditoria. `DELETE` e operações com dinheiro exigem decisão do mantenedor.
 2. **Rotas fixas.** Nenhuma ferramenta recebe URL, caminho ou método do modelo. IDs que entram no caminho são validados (`[A-Za-z0-9_-]`).
-3. **Máscara LGPD sempre.** Toda resposta passa por `formatResult()` → `maskSensitive()`. Campo sensível novo: proponha no núcleo (`packages/core/src/mask.ts` do [monorepo](https://github.com/danielsdian/mcp-superlogica-imobiliarias)), com teste, e atualize a versão do núcleo aqui.
+3. **Máscara LGPD sempre.** Toda resposta passa por `formatResult()` → `maskSensitive()`. Campo sensível novo: proponha no núcleo (`packages/core/src/mask.ts` do [mcp-superlogica-imobiliarias](https://github.com/danielsdian/mcp-superlogica-imobiliarias)), com teste, e atualize a versão do núcleo aqui.
 4. **Sem segredos.** Credenciais só por variáveis de ambiente (`.env.example`). Não leia `.env` nem `claude_desktop_config.json`; nunca escreva tokens reais.
 5. **Sem armazenamento.** Nada de cache, banco ou log de respostas; logs em stderr sem conteúdo. A auditoria grava só IDs, códigos e hashes.
 6. **Repositório público e genérico.** Nenhum domínio, empresa, telefone, conta, caminho pessoal ou ID de licença real; use `mcp.exemplo.com.br`.
@@ -23,7 +23,7 @@ Conector **MCP do Scaza** para imobiliárias, em TypeScript, sobre o núcleo `@d
    - imagem base com tag estável (nada de `alpha`, `beta`, `rc`, `a2`) e digest; Alpine: `apk upgrade --no-cache` (com `ARG ALPINE_UPGRADE_REV`, sem misturar `edge`);
    - imagem final enxuta: sem npm/npx/corepack/yarn (o build confere);
    - mínimos das varreduras (14/12/2026 e 18/12/2026): `tar>=8.0.2`, `glob>=14.0.6`, `minimatch>=11.0.8` (se voltarem ao lockfile, use `overrides`), no Alpine 3.25 (`x86_64`), `busybox`/`ssl_client>=1.38.0-r12`;
-10. **Núcleo em versão exata.** `@mcp-imobiliarias/core` vem do npm por alias (`npm:@danielsdian/mcp-core@X.Y.Z`), nunca intervalo, tag ou `latest`. Mudança no núcleo é feita no monorepo, sai numa release dele e chega aqui pela atualização da versão.
+10. **Núcleo em versão exata.** `@mcp-imobiliarias/core` vem do npm por alias (`npm:@danielsdian/mcp-core@X.Y.Z`), nunca intervalo, tag ou `latest`. Mudança no núcleo é feita no [mcp-superlogica-imobiliarias](https://github.com/danielsdian/mcp-superlogica-imobiliarias), sai numa release dele e chega aqui pela atualização da versão.
 
 ## Exceções de leitura
 

@@ -42,7 +42,7 @@ As propriedades do nível 3 (build isolado e proveniência não adulterável pel
 
 ## Cadeia de suprimentos
 
-O conector usa como dependências de produção o núcleo `@danielsdian/mcp-core` (versão exata, publicada com proveniência do npm pelo monorepo), `@modelcontextprotocol/server` e `zod`. Lockfiles são versionados e conferidos pelo CI; GitHub Actions são fixadas por SHA; o Dependabot atualiza npm, Actions e Docker. A política [socket.yml](socket.yml) ignora apenas `dist`, `dist-mcpb`, `.venv` e `coverage`, concentrando a análise no código de dependência real.
+O conector usa como dependências de produção o núcleo `@danielsdian/mcp-core` (versão exata, publicada com proveniência do npm pelo [mcp-superlogica-imobiliarias](https://github.com/danielsdian/mcp-superlogica-imobiliarias)), `@modelcontextprotocol/server` e `zod`. Lockfiles são versionados e conferidos pelo CI; GitHub Actions são fixadas por SHA; o Dependabot atualiza npm, Actions e Docker. A política [socket.yml](socket.yml) ignora apenas `dist`, `dist-mcpb`, `.venv` e `coverage`, concentrando a análise no código de dependência real.
 
 ## Riscos conhecidos
 
