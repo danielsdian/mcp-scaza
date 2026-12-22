@@ -38,7 +38,7 @@ npm ci && npm run check
 | Ferramenta | O que devolve |
 | :---- | :---- |
 | `listar_imoveis_scaza` | Imóveis com id, `idIntegracao` e descrição, com busca por trecho e paginação |
-| `situacao_imovel_scaza` | Um imóvel: contas, débitos com total e inconsistências |
+| `consultar_situacao_imovel_scaza` | Um imóvel: contas, débitos com total e inconsistências |
 | `consultar_debitos_scaza` | Débitos por imóveis, tipos de conta, vencimento ou só vencidos, com quantidade e total |
 | `listar_inconsistencias_scaza` | Contas com acesso inconsistente, com imóvel, tipo e motivo |
 | `listar_cadastros_scaza` | Tipos de conta ou grupos, com os ids usados nos filtros |

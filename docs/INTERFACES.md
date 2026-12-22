@@ -14,7 +14,7 @@ Referência das interfaces do conector: ferramentas MCP, rotas HTTP e variáveis
 | Ferramenta | Modo | Parâmetros (`?` = opcional) |
 | :---- | :---- | :---- |
 | `listar_imoveis_scaza` | leitura | `busca?`, `limite?`, `deslocamento?` |
-| `situacao_imovel_scaza` | leitura | `idIntegracao`, `somenteInadimplentes?` |
+| `consultar_situacao_imovel_scaza` | leitura | `idIntegracao`, `somenteInadimplentes?` |
 | `consultar_debitos_scaza` | leitura | `idsIntegracao?`, `idsTipoConta?`, `somenteInadimplentes?`, `vencimentoInicio?`, `vencimentoFim?`, `limite?` |
 | `listar_inconsistencias_scaza` | leitura | `idsIntegracao?`, `idsTipoConta?`, `limite?` |
 | `listar_cadastros_scaza` | leitura | `cadastro`, `busca?` |

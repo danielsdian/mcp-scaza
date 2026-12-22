@@ -192,7 +192,7 @@ describe("ferramentas da Scaza", () => {
     expect(debitos.safeParse({ vencimentoInicio: "2026-12-01", limite: 1000 }).success).toBe(true);
     expect(debitos.safeParse({ idsIntegracao: Array(201).fill(1) }).success).toBe(false);
     expect(debitos.safeParse({ idsIntegracao: [-1] }).success).toBe(false);
-    const situacao = z.object(porNome.situacao_imovel_scaza.inputShape);
+    const situacao = z.object(porNome.consultar_situacao_imovel_scaza.inputShape);
     expect(situacao.safeParse({}).success).toBe(false);
     expect(situacao.safeParse({ idIntegracao: "2320" }).success).toBe(false);
     const cadastros = z.object(porNome.listar_cadastros_scaza.inputShape);
@@ -235,9 +235,9 @@ describe("ferramentas da Scaza", () => {
     expect(semRepetidos([d, { ...d }, { ...d, valor: 11 }])).toHaveLength(2);
   });
 
-  it("situacao_imovel_scaza junta imóvel, débitos e inconsistências sem logins nem dados do inquilino", async () => {
+  it("consultar_situacao_imovel_scaza junta imóvel, débitos e inconsistências sem logins nem dados do inquilino", async () => {
     const { fetchImpl, porNome } = preparar();
-    const r = await porNome.situacao_imovel_scaza.run({ idIntegracao: 2320, somenteInadimplentes: true });
+    const r = await porNome.consultar_situacao_imovel_scaza.run({ idIntegracao: 2320, somenteInadimplentes: true });
     const urls = chamadas(fetchImpl).map((c) => c.url);
     expect(urls).toContain(`${BASE}/obter-imovel-por-id-integracao?idIntegracao=2320`);
     const debitos = chamadas(fetchImpl).find((c) => c.url.endsWith("/consultar-debitos"));
@@ -257,7 +257,7 @@ describe("ferramentas da Scaza", () => {
     expect(texto).toContain("246081");
   });
 
-  it("situacao_imovel_scaza responde sem os nomes dos tipos quando tiposDeConta() falha", async () => {
+  it("consultar_situacao_imovel_scaza responde sem os nomes dos tipos quando tiposDeConta() falha", async () => {
     const fetchImpl = scaza();
     const padrao = fetchImpl.getMockImplementation();
     fetchImpl.mockImplementation(async (url: string, init?: RequestInit) =>
@@ -266,7 +266,7 @@ describe("ferramentas da Scaza", () => {
         : (padrao as NonNullable<typeof padrao>)(url, init),
     );
     const { porNome } = preparar(fetchImpl);
-    const r = (await porNome.situacao_imovel_scaza.run({ idIntegracao: 2320 })) as {
+    const r = (await porNome.consultar_situacao_imovel_scaza.run({ idIntegracao: 2320 })) as {
       imovel: { contas: Array<{ idConta: number; idTipo: number; tipo?: string }> };
       debitos: { quantidade: number };
       inconsistencias: unknown[];
