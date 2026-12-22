@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.2.0](https://github.com/danielsdian/mcp-scaza/compare/v1.1.0...v1.2.0) (2026-12-22)
+
+
+### Adicionado
+
+* ícone da extensão .mcpb e banner de social preview ([#17](https://github.com/danielsdian/mcp-scaza/issues/17)) ([eb59d59](https://github.com/danielsdian/mcp-scaza/commit/eb59d596a71e56dd78ce053119e3b8a2037bdf49))
+* limite de 450 e parâmetros explicados nas descrições ([#16](https://github.com/danielsdian/mcp-scaza/issues/16)) ([464b21b](https://github.com/danielsdian/mcp-scaza/commit/464b21b43645af99265292a0009378117644b309))
+* **tools:** limite de 450 e parâmetros explicados nas descrições da Scaza ([464b21b](https://github.com/danielsdian/mcp-scaza/commit/464b21b43645af99265292a0009378117644b309))
+
 ## [1.1.0](https://github.com/danielsdian/mcp-scaza/compare/v1.0.4...v1.1.0) (2026-12-22)
 
 
