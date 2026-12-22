@@ -80,7 +80,7 @@ Mais simples: instale a extensão `scaza-<versão>.mcpb` das [releases](https://
 
 ## 🌐 Servidor remoto
 
-Imagem pronta, para amd64 e arm64: `ghcr.io/danielsdian/mcp-scaza` (`:nightly` a cada merge; `:latest` e versões fixas, como `1.0.3`). Exemplo de `compose.yaml`, OAuth 2.1 e regras de exposição em [DOCKER.md](DOCKER.md).
+Imagem pronta, para amd64 e arm64: `ghcr.io/danielsdian/mcp-scaza` (`:nightly` a cada merge; `:latest` e versões fixas, como `2.0.0`). Exemplo de `compose.yaml`, OAuth 2.1 e regras de exposição em [DOCKER.md](DOCKER.md).
 
 **Verificar a imagem:** as imagens versionadas têm atestado de proveniência Sigstore. Confira com `gh attestation verify oci://ghcr.io/danielsdian/mcp-scaza:<versão> --repo danielsdian/mcp-scaza --signer-workflow danielsdian/mcp-scaza/.github/workflows/docker.yml` ([detalhes](DOCKER.md#verificar-releases-e-imagens)).
 
