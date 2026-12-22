@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "scaza",
   "display_name": "Scaza",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Scaza: débitos e inconsistências das contas dos imóveis (água, energia, IPTU, condomínio). Somente leitura.",
   "icon": "icon.png",
   "author": {
