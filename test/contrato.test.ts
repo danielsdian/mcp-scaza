@@ -11,10 +11,11 @@ import { describe, expect, it, vi } from "vitest";
 import { createScazaServer } from "../src/server.js";
 
 /**
- * Limite de caracteres da descrição de uma ferramenta (cerca de 100 tokens), logo acima da maior
- * atual. Descrições novas devem caber em uma ou duas frases (regra 5 do AGENTS.md).
+ * Limite de caracteres da descrição de uma ferramenta (cerca de 130 tokens). Subiu de 350 para 450 em
+ * 22/12/2026 para caber a sintaxe e a interação dos parâmetros que o TDQS pede. Descrições novas
+ * devem caber em uma ou duas frases (regra 5 do AGENTS.md).
  */
-const MAX_DESCRICAO = 350;
+const MAX_DESCRICAO = 450;
 /** Limite de caracteres da descrição de um parâmetro (o maior é o `campos` das escritas de imóvel). */
 const MAX_DESCRICAO_PARAMETRO = 300;
 
