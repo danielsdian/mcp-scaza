@@ -66,6 +66,8 @@ docker compose logs -f    # mostra "pronto (http, porta 8080)" e se há OAuth
 
 URL do conector no Claude (**Configurações > Conectores > Adicionar conector personalizado**): `https://mcp.exemplo.com.br/<MCP_PATH_TOKEN>/scaza/mcp`.
 
+Para o Claude mostrar outro nome ao adicionar o conector (útil com duas instâncias da mesma imagem), defina `MCP_NOME`. O padrão é `Scaza`.
+
 ## OAuth 2.1 (recomendado)
 
 Com OAuth, o Claude pede login na primeira vez que você adiciona o conector, e só entra quem está na lista. O conector é só *resource server*: confere o token (JWT) emitido por um provedor OAuth externo e não guarda nada. O provedor faz login e consentimento, e precisa ter:

@@ -8,6 +8,7 @@
 import { readFileSync } from "node:fs";
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { describe, expect, it, vi } from "vitest";
+import { loadScazaConfig } from "../src/config.js";
 import { createScazaServer } from "../src/server.js";
 
 /**
@@ -124,7 +125,16 @@ describe("handshake MCP", () => {
       ).connect(a as never),
       client.connect(b),
     ]);
-    expect(client.getServerVersion()).toMatchObject({ name: "scaza", version: pkg.version });
+    expect(client.getServerVersion()).toMatchObject({ name: "Scaza", version: pkg.version });
+    await client.close();
+  });
+
+  it("usa MCP_NOME, sem espaços nas pontas, quando definido", async () => {
+    const config = loadScazaConfig({ SCAZA_USUARIO: "u", SCAZA_SENHA: "s", MCP_NOME: " Scaza Locação " });
+    const client = new Client({ name: "contrato", version: "0.0.0" });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    await Promise.all([createScazaServer(config, nada as never).connect(a as never), client.connect(b)]);
+    expect(client.getServerVersion()?.name).toBe("Scaza Locação");
     await client.close();
   });
 });
