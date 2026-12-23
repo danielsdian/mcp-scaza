@@ -110,3 +110,4 @@ Registro da revisão humana de segurança: cada linha abaixo é revisada e aprov
 | Data | Escopo | Resultado |
 | :---- | :---- | :---- |
 | 2026-12-22 | Cisão: repositório próprio a partir da versão 1.0.3 do monorepo ([ADR 0006](docs/adr/0006-cisao-do-monorepo.md)) | Código e garantias inalterados; núcleo passa a vir do npm em versão exata; histórico convertido para SHA-1 sem as assinaturas antigas (as originais seguem verificáveis no monorepo); workflows, regras de arquitetura e documentação trazidos para o repositório |
+| 2026-12-23 | SBOM das releases: o `npm sbom --omit dev` deixava de fora `zod`, `jose` e `@modelcontextprotocol/core` | `scripts/gerar-sbom.mjs` gera o SBOM completo, filtra pela árvore de produção do `npm ls` e falha se faltar pacote; coberto por `scripts/test/sbom.test.mjs`. Releases já publicadas não mudam |
