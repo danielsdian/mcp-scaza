@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/danielsdian/mcp-scaza/compare/v2.0.0...v2.1.0) (2026-12-23)
+
+
+### Adicionado
+
+* anuncia um nome legível no handshake e aceita MCP_NOME ([#26](https://github.com/danielsdian/mcp-scaza/issues/26)) ([191a236](https://github.com/danielsdian/mcp-scaza/commit/191a236d5b37b7dad4687a506cefb450918daa65))
+
 ## [2.0.0](https://github.com/danielsdian/mcp-scaza/compare/v1.2.0...v2.0.0) (2026-12-22)
 
 
