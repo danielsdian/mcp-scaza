@@ -29,7 +29,7 @@ npm ci && npm run check
 
 **Get help and contribute:** report bugs or ideas in [Issues](https://github.com/danielsdian/mcp-scaza/issues), send changes via pull request ([CONTRIBUTING.md](CONTRIBUTING.md)), and report vulnerabilities privately ([SECURITY.md](SECURITY.md)). Issues and pull requests are welcome in **Portuguese or English**. Full interface reference: [docs/INTERFACES.md](docs/INTERFACES.md).
 
-**Links rápidos:** [Ferramentas](#-ferramentas) · [Configuração](#️-configuração) · [Claude Desktop](#-claude-desktop) · [Servidor remoto](#-servidor-remoto) · [Segurança](#-segurança-e-lgpd) · [Caso de segurança](ASSURANCE_CASE.md) · [Desenvolvimento](#-desenvolvimento) · [Contribuir](#-comunidade-segurança-e-contribuição)
+**Links rápidos:** [Instalação passo a passo](docs/INSTALACAO.md) · [Ferramentas](#-ferramentas) · [Configuração](#️-configuração) · [Claude Desktop](#-claude-desktop) · [Servidor remoto](#-servidor-remoto) · [Segurança](#-segurança-e-lgpd) · [Caso de segurança](ASSURANCE_CASE.md) · [Desenvolvimento](#-desenvolvimento) · [Contribuir](#-comunidade-segurança-e-contribuição)
 
 ---
 
