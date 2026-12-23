@@ -48,3 +48,4 @@ Comentários e exemplos em [`.env.example`](../.env.example); detalhes no [READM
 | `MCP_TIMEOUT_MS` | Opcionais --- | não | `20000` |
 | `MCP_MAX_RESPONSE_CHARS` | Opcionais --- | não | `40000` |
 | `MCP_MASK_SENSITIVE` | Opcionais --- | não | `true` |
+| `MCP_NOME` | Opcionais --- | não | `Scaza` |

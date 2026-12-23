@@ -10,6 +10,8 @@ import { scazaTools } from "./tools.js";
 import { VERSAO } from "./versao.js";
 
 export const SCAZA_SERVER_NAME = "scaza";
+/** O Claude preenche o nome do conector a partir do handshake; o dos logs segue SCAZA_SERVER_NAME. */
+export const SCAZA_SERVER_TITLE = "Scaza";
 
 const INSTRUCOES =
   "Scaza: monitoramento das contas dos imóveis (água, energia, IPTU, condomínio), com débitos em aberto e " +
@@ -26,7 +28,12 @@ export function fabricaScaza(config: ScazaServerConfig, fetchImpl?: FetchLike): 
   const client = new ScazaClient(config, fetchImpl);
   return () =>
     createMcpServer(
-      { name: SCAZA_SERVER_NAME, version: VERSAO, instructions: INSTRUCOES, tools: scazaTools(client) },
+      {
+        name: config.nomeExibicao ?? SCAZA_SERVER_TITLE,
+        version: VERSAO,
+        instructions: INSTRUCOES,
+        tools: scazaTools(client),
+      },
       config,
     );
 }

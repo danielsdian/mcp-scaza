@@ -53,7 +53,7 @@ Os logins dos portais (`login1` a `login4`) e o nome e o e-mail do inquilino nun
 | `SCAZA_SENHA` | sim | Senha desse usuário |
 | `SCAZA_URL` | não | Base da API. Padrão: produção. Homologação: `https://apihomologacao.scaza.com.br/integracao` |
 
-Use um usuário dedicado à integração. A senha fica só na variável de ambiente (ou no campo sensível da extensão `.mcpb`), nunca em chat ou arquivo versionado. As variáveis comuns (`MCP_TIMEOUT_MS`, `MCP_MAX_RESPONSE_CHARS`, `MCP_TRANSPORTE`) estão no [`.env.example`](.env.example).
+Use um usuário dedicado à integração. A senha fica só na variável de ambiente (ou no campo sensível da extensão `.mcpb`), nunca em chat ou arquivo versionado. As variáveis comuns (`MCP_TIMEOUT_MS`, `MCP_MAX_RESPONSE_CHARS`, `MCP_TRANSPORTE`, `MCP_NOME`) estão no [`.env.example`](.env.example).
 
 ## 🔐 Autenticação
 

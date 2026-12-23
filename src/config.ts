@@ -10,6 +10,8 @@ export interface ScazaConfig {
   baseUrl: string;
   usuario: string;
   senha: string;
+  /** Nome do conector no cliente (MCP_NOME). */
+  nomeExibicao?: string;
 }
 
 export type ScazaServerConfig = CommonConfig & ScazaConfig;
@@ -21,5 +23,6 @@ export function loadScazaConfig(env: Env = process.env): ScazaServerConfig {
     baseUrl: httpsUrl("SCAZA_URL", env.SCAZA_URL, SCAZA_URL_PADRAO),
     usuario,
     senha,
+    nomeExibicao: env.MCP_NOME?.trim() || undefined,
   };
 }
