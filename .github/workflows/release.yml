@@ -102,7 +102,7 @@ jobs:
       - run: npm run mcpb
       - name: SBOM e SHA256SUMS
         run: |
-          npm sbom --sbom-format cyclonedx --omit dev > dist-mcpb/scaza-sbom.cdx.json
+          node scripts/gerar-sbom.mjs > dist-mcpb/scaza-sbom.cdx.json
           cp .openvex.json dist-mcpb/openvex.json
           cd dist-mcpb && sha256sum *.mcpb *-sbom.cdx.json openvex.json > SHA256SUMS.txt
       # Sujeitos da proveniência SLSA: tudo que está no SHA256SUMS.txt e o próprio SHA256SUMS.txt.
