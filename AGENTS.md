@@ -2,7 +2,15 @@
 
 Regras únicas para Claude Code, Codex, Cursor, Copilot e Gemini CLI. O `CLAUDE.md` só importa este arquivo.
 
-Conector **MCP do Scaza** para imobiliárias, em TypeScript, sobre o núcleo `@danielsdian/mcp-core` (instalado como `@mcp-imobiliarias/core`). Até a versão 1.0.3, ele vivia no monorepo [`mcp-superlogica-imobiliarias`](https://github.com/danielsdian/mcp-superlogica-imobiliarias) ([ADR 0006](docs/adr/0006-cisao-do-monorepo.md)).
+Conector **MCP do Scaza** para imobiliárias, em TypeScript, sobre o núcleo `@danielsdian/mcp-core` (instalado como `@mcp-imobiliarias/core`).
+
+## Onde está
+
+Ferramentas em `src/tools.ts`; cliente da API (login, rotas, leitura) em `src/client.ts`; variáveis em `src/config.ts`; testes em `test/`.
+
+Antes de mexer em `src/` ou nos testes, leia [`src/AGENTS.md`](src/AGENTS.md). A Scaza é só leitura: não acrescente escrita nem rota sem decisão do mantenedor.
+
+Não leia inteiro (busque o trecho): `CHANGELOG.md`, `ASSURANCE_CASE.md`, `.bestpractices.json`. [`docs/INTERFACES.md`](docs/INTERFACES.md) lista as ferramentas e variáveis sem abrir o código.
 
 ## Regras invioláveis
 
@@ -28,21 +36,6 @@ Conector **MCP do Scaza** para imobiliárias, em TypeScript, sobre o núcleo `@d
 ## Exceções de leitura
 
 Pela [ADR 0005](docs/adr/0005-scaza-post-de-leitura-em-rotas-fixas.md), o cliente (`src/client.ts`) faz `POST` só nas três rotas de leitura fixas da Scaza (`ROTAS_POST`), sem redirecionamento. A outra exceção é a chave pública (JWKS) do provedor OAuth do servidor remoto, no núcleo.
-
-## API
-
-- Documentação no Postman (coleção "Scaza", indicada pela própria Scaza). Base `https://api.scaza.com.br/integracao`; homologação `https://apihomologacao.scaza.com.br/integracao`. Envelope `{ sucesso, resultado }`; datas da resposta em texto `dd/MM/aaaa HH:mm:ss`.
-- Login `POST /logar` com `{ usuario, senha }` devolve `resultado.token1`, enviado no header `token-auth`. Validade não documentada: o cliente refaz o login uma vez em 401/403.
-- Leitura por `GET` (`getJson()`): `listar-imoveis`, `obter-imovel-por-id-integracao`, `obter-tipos-de-contas`, `obter-parcial-grupos`.
-- Leitura por `POST` só em `ROTAS_POST` (`/logar`, `/consultar-debitos`, `/obter-inconsistencias`), conforme a [ADR 0005](docs/adr/0005-scaza-post-de-leitura-em-rotas-fixas.md) e o `test/repositorio.test.ts`. Não acrescente rota sem mudar os três.
-- **Sem escrita.** Cadastro e edição de imóveis e contas, pausa, boleto, malote (pode gerar cobrança) e webhooks precisam de módulo `escrita/` e decisão do mantenedor. Remoção de imóvel ou conta é irreversível.
-
-## Armadilhas conhecidas
-
-- **Logins dos portais:** imóveis e inconsistências trazem `login1` a `login4` (logins de prefeitura, concessionária, condomínio). As ferramentas nunca os copiam e a máscara do núcleo os esconde.
-- **`contaId`:** a máscara trata o token `conta` como dado bancário. As ferramentas devolvem `idConta`.
-- **Dados do inquilino:** o imóvel traz `nomeCobrancaInquilino` e `emailCobrancaInquilino`; não são copiados.
-- **Teste real (20/12/2026):** `consultar-debitos` aceita vencimento em `AAAA-MM-DD`; `listar-imoveis` devolve a lista dentro de um objeto, não como lista direta, e a função `lista()` procura a primeira lista de objetos; `consultar-debitos` pode repetir o mesmo débito, e `semRepetidos()` tira cópias idênticas. Ainda sem confirmação: validade do token e se `listar-imoveis` pagina.
 
 ## Validação
 
