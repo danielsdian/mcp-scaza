@@ -4,7 +4,7 @@
  * Testes de propriedade (fuzzing) com fast-check: respostas da Scaza geradas aleatoriamente, com
  * campos a mais, logins de portal e dados do inquilino, contra as projeções e a leitura das listas.
  */
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { lista, projetarDebito, projetarInconsistencia, semRepetidos } from "../src/tools.js";
 
@@ -36,8 +36,8 @@ const registroComSegredos = fc
   }));
 
 describe("propriedades: projeções e listas da Scaza", () => {
-  it("débitos e inconsistências só levam os campos escolhidos, nunca logins nem dados do inquilino", () => {
-    fc.assert(
+  it("débitos e inconsistências só levam os campos escolhidos, nunca logins nem dados do inquilino", async () => {
+    await fc.assert(
       fc.property(registroComSegredos, ({ registro, marcador }) => {
         const debito = projetarDebito(registro);
         const inconsistencia = projetarInconsistencia(registro);
@@ -48,8 +48,8 @@ describe("propriedades: projeções e listas da Scaza", () => {
     );
   });
 
-  it("qualquer resposta vira uma lista de objetos, sem erro", () => {
-    fc.assert(
+  it("qualquer resposta vira uma lista de objetos, sem erro", async () => {
+    await fc.assert(
       fc.property(fc.jsonValue(), (resposta) => {
         const itens = lista(resposta);
         expect(Array.isArray(itens)).toBe(true);
@@ -59,13 +59,13 @@ describe("propriedades: projeções e listas da Scaza", () => {
     );
   });
 
-  it("tirar repetidos não perde nenhum registro distinto e não muda nada na segunda vez", () => {
+  it("tirar repetidos não perde nenhum registro distinto e não muda nada na segunda vez", async () => {
     const registro = fc.dictionary(
       fc.string({ maxLength: 4 }),
       fc.oneof(fc.integer({ min: 0, max: 3 }), fc.constant("x")),
       { maxKeys: 2 },
     );
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(registro, { maxLength: 20 }), (itens) => {
         const unicos = semRepetidos(itens);
         const chaves = unicos.map((i) => JSON.stringify(i));
