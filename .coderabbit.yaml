@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# Revisão de PRs por IA (CodeRabbit). É consultiva: não aprova, não bloqueia merge
+# e não substitui as verificações do CI. As regras do projeto estão no AGENTS.md.
+
+language: en-US
+
+chat:
+  allow_non_org_members: false
+
+reviews:
+  profile: chill
+  in_progress_fortune: false
+  suggested_reviewers: false
+  auto_review:
+    # PRs ficam em rascunho até a assinatura: revisar antes evita assinar de novo.
+    drafts: true
+    ignore_usernames:
+      - "dependabot[bot]"
+    ignore_title_keywords:
+      - "chore: release"
+  # Desligado: commits do bot não levam o sign-off (DCO) do mantenedor.
+  finishing_touches:
+    autofix:
+      enabled: false
+    unit_tests:
+      enabled: false
+    fix_ci:
+      enabled: false
+    resolve_merge_conflict:
+      enabled: false
+  path_instructions:
+    - path: "**"
+      instructions: |
+        Priorize segurança e LGPD acima de estilo (o estilo é do Biome e do markdownlint).
+        Aponte segredos, tokens, URLs de conector remoto, dados pessoais reais, domínios ou
+        caminhos de um ambiente específico: o repositório é público e genérico.
+        Logs vão para stderr sem conteúdo de respostas; nada de cache ou banco.
+        O núcleo @mcp-imobiliarias/core é fixado em versão exata, sem intervalo, tag ou latest.
+    - path: "src/**"
+      instructions: |
+        A Scaza é só leitura. GET pelo getJson() do núcleo; POST apenas nas rotas fixas de leitura
+        de ROTAS_POST (ADR 0005), sem redirecionamento. Nenhuma ferramenta recebe URL, caminho ou
+        método do modelo. Nunca copie os logins dos portais (login1 a login4) nem nome e e-mail de
+        cobrança do inquilino. Respostas passam por formatResult(), com a máscara ligada por
+        padrão: aponte o que a contorne.
+    - path: ".github/workflows/**"
+      instructions: |
+        Todo uses: é fixado no SHA completo do commit, com a versão em comentário, salvo exceção
+        já anotada no próprio arquivo com o motivo. permissions mínimas, persist-credentials: false
+        nos checkouts, instalação pelo lockfile, sem entrada não confiável interpolada em run: e
+        sem [skip ci].
+    - path: "**/{Dockerfile,*.Dockerfile}"
+      instructions: |
+        Imagem base com tag estável e digest. Imagem final enxuta, sem npm, npx, corepack ou yarn.
