@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.0.0](https://github.com/danielsdian/mcp-scaza/compare/v2.1.0...v3.0.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* quem está em MCP_OAUTH_USUARIOS por e-mail precisa de um access token com email_verified: true; o acesso pelo sub não muda.
+
+### Corrigido
+
+* atualizar o núcleo para 0.13.0 (e-mail verificado no OAuth e máscara) ([#38](https://github.com/danielsdian/mcp-scaza/issues/38)) ([885ab44](https://github.com/danielsdian/mcp-scaza/commit/885ab446bab79e3964c5c3d42819886f7922bff9))
+
 ## [2.1.0](https://github.com/danielsdian/mcp-scaza/compare/v2.0.0...v2.1.0) (2026-12-23)
 
 
