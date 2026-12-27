@@ -200,35 +200,34 @@ const job = (wf: string, nome: string) => {
 describe("GitHub Actions e SLSA Build Level 3", () => {
   const release = ler(".github/workflows/release.yml");
   const docker = ler(".github/workflows/docker.yml");
-  const gerador = /uses: slsa-framework\/slsa-github-generator\/\.github\/workflows\/(\w+)\.yml@v\d+\.\d+\.\d+ /;
+  const build = ler(".github/workflows/release-mcpb.yml");
 
-  it("Actions fixadas por SHA completo (os geradores SLSA, por tag)", () => {
+  it("Actions fixadas por SHA completo", () => {
     const ruins: string[] = [];
     for (const wf of readdirSync(join(RAIZ, ".github/workflows")).filter((f) => f.endsWith(".yml"))) {
       for (const m of ler(`.github/workflows/${wf}`).matchAll(/uses:\s*([^\s#]+)/g)) {
         const alvo = m[1];
         if (alvo.startsWith("./")) continue;
-        if (alvo.startsWith("slsa-framework/slsa-github-generator/")) {
-          expect(alvo).toMatch(/@v\d+\.\d+\.\d+$/);
-          continue;
-        }
         if (!/@[0-9a-f]{40}$/.test(alvo)) ruins.push(`${wf}: ${alvo}`);
       }
     }
     expect(ruins).toEqual([]);
   });
 
-  it("release: o build só lê; proveniência e atestado ficam em jobs separados", () => {
-    const build = job(release, `mcpb-${CURTO}`);
-    expect(build).toMatch(/permissions:\n {6}contents: read\n {4}outputs:/);
-    expect(build).not.toMatch(/id-token|attestations|attest-build-provenance/);
-    expect(job(release, `proveniencia-${CURTO}`).match(gerador)?.[1]).toBe("generator_generic_slsa3");
-    expect(job(release, `anexar-${CURTO}`)).toMatch(/base64 -d \| sha256sum -c --strict/);
+  it("release: o build só lê; o atestado fica em outro job do workflow reutilizável", () => {
+    expect(job(release, `mcpb-${CURTO}`)).toContain("uses: ./.github/workflows/release-mcpb.yml");
+    expect(job(build, "build")).toMatch(/permissions:\n {6}contents: read\n {4}steps:/);
+    expect(job(build, "build")).not.toMatch(/id-token|attestations|attest-build-provenance/);
+    expect(job(build, "atestado")).toContain("actions/attest-build-provenance@");
+    expect(job(build, "atestado")).not.toMatch(/actions\/checkout|npm /);
+    const anexar = job(release, `anexar-${CURTO}`);
+    expect(anexar).toContain('--signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-mcpb.yml"');
+    expect(anexar).not.toMatch(/id-token|attestations/);
   });
 
   it("release: publica VEX e proveniência e só publica o rascunho no fim", () => {
     expect(release).toContain("dist-mcpb/openvex.json");
-    expect(release).toContain(`provenance-name: \${{ needs.release-please.outputs.${CURTO}_tag }}.intoto.jsonl`);
+    expect(job(build, "atestado")).toContain('cp "$PACOTE" "$TAG.intoto.jsonl"');
     expect(release).toContain("dist-mcpb/*.intoto.jsonl");
     expect(release).toMatch(
       new RegExp(`publicar-${CURTO}:\\n(?:.*\\n)*?    needs: \\[release-please, imagens-${CURTO}, anexar-${CURTO}\\]`),
@@ -241,20 +240,15 @@ describe("GitHub Actions e SLSA Build Level 3", () => {
 
   it("release: quem chama o docker.yml concede as permissões de todos os jobs dele", () => {
     const chamador = job(release, `imagens-${CURTO}`);
-    for (const p of [
-      "packages: write",
-      "id-token: write",
-      "attestations: write",
-      "actions: read",
-      "security-events: write",
-    ]) {
+    for (const p of ["packages: write", "id-token: write", "attestations: write", "security-events: write"]) {
       expect(chamador).toContain(p);
     }
   });
 
-  it("docker: o job image não assina; a proveniência sai do generator_container_slsa3", () => {
+  it("docker: publica só como workflow reutilizável e o job image não assina", () => {
+    expect(docker).not.toMatch(/\n {2}push:\n/);
+    expect(ler(".github/workflows/docker-main.yml")).toContain("uses: ./.github/workflows/docker.yml");
     expect(job(docker, "image")).not.toMatch(/id-token|attestations|attest-build-provenance/);
-    expect(job(docker, "proveniencia").match(gerador)?.[1]).toBe("generator_container_slsa3");
     expect(job(docker, "atestado")).toContain("actions/attest-build-provenance@");
   });
 });
