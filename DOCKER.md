@@ -87,6 +87,26 @@ MCP_OAUTH_USUARIOS=voce@exemplo.com.br                 # e-mail ou sub permitido
 # MCP_OAUTH_ESCOPOS=                                   # escopos exigidos em todo token
 ```
 
+Quem entra na lista por **e-mail** precisa de um access token com `email` e `email_verified: true` (booleano). Sem o `email_verified`, o conector responde `403`; nesse caso, liste o `sub` do usuário em `MCP_OAUTH_USUARIOS`. Uma entrada com `@` é tratada como e-mail e nunca casa pelo `sub`.
+
+**Authelia:** o access token só é JWT quando o client define `access_token_signed_response_alg`, e só leva `email` e `email_verified` se a claims policy do client listar os dois (eles entram quando o escopo `email` é concedido). Se você usa e-mail na lista, confira isso no `configuration.yml` **antes** de atualizar:
+
+```yaml
+identity_providers:
+  oidc:
+    claims_policies:
+      mcp:
+        access_token:
+          - email
+          - email_verified
+    clients:
+      - client_id: claude                        # o seu client, com as demais opções que já tem
+        claims_policy: mcp
+        access_token_signed_response_alg: RS256
+```
+
+Referências: [claims policies](https://www.authelia.com/configuration/identity-providers/openid-connect/provider) e [clients](https://www.authelia.com/configuration/identity-providers/openid-connect/clients/).
+
 Sem token, o conector responde `401` apontando para `/.well-known/oauth-protected-resource/scaza/mcp`, que diz ao Claude qual provedor usar. Com OAuth não há segredo no caminho; o Traefik encaminha a rota do conector e a dos metadados:
 
 ```yaml
