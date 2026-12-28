@@ -109,7 +109,7 @@ export function scazaTools(client: ScazaClient): ToolDefinition[] {
       name: "listar_imoveis_scaza",
       title: "Listar imóveis da Scaza",
       description:
-        "Lista os imóveis da Scaza (id, idIntegracao, descrição) na ordem da API. O conector baixa o catálogo inteiro a cada chamada; busca filtra por trecho da descrição, total conta o que passou no filtro e limite/deslocamento paginam esse resultado. Com o idIntegracao em mãos, use consultar_situacao_imovel_scaza.",
+        "Lista os imóveis da Scaza (id, idIntegracao, descrição), na ordem da API, para achar o idIntegracao das outras ferramentas. O conector baixa o catálogo inteiro a cada chamada, e busca, total, limite e deslocamento valem sobre esse resultado. Com o idIntegracao, use consultar_situacao_imovel_scaza; para tipos de conta e grupos, listar_cadastros_scaza.",
       outputShape: {
         total: z.number().optional().describe("Imóveis que passaram na busca, antes da página."),
         imoveis: registros("Imóveis: id, idIntegracao (chave das outras ferramentas), descricao."),
@@ -148,7 +148,7 @@ export function scazaTools(client: ScazaClient): ToolDefinition[] {
       name: "consultar_situacao_imovel_scaza",
       title: "Situação de um imóvel na Scaza",
       description:
-        "Mostra um imóvel pelo idIntegracao (inteiro de listar_imoveis_scaza, não o campo id): contas monitoradas, débitos em aberto com quantidade e total, e contas que a Scaza não consegue ler, em três consultas paralelas. somenteInadimplentes=true deixa só os débitos vencidos e recalcula quantidade e total; contas e inconsistências não mudam. Vários imóveis ou um período: consultar_debitos_scaza; problemas na carteira: listar_inconsistencias_scaza.",
+        "Mostra um imóvel pelo idIntegracao (de listar_imoveis_scaza, não o campo id): contas monitoradas, débitos em aberto com total e contas que a Scaza não consegue ler. São três consultas paralelas, e se uma falhar a chamada dá erro. somenteInadimplentes=true deixa só os débitos vencidos e recalcula o total. Para vários imóveis ou um período, use consultar_debitos_scaza; para a carteira, listar_inconsistencias_scaza.",
       outputShape: {
         imovel: z
           .looseObject({})
@@ -206,7 +206,7 @@ export function scazaTools(client: ScazaClient): ToolDefinition[] {
       name: "consultar_debitos_scaza",
       title: "Consultar débitos na Scaza",
       description:
-        "Lista débitos das contas (valor, vencimento, idConta), sem cópias repetidas, com quantidade e valor total de tudo o que veio. Os filtros vão juntos à API; sem idsIntegracao, varre a carteira toda (lento). limite corta só a lista e marca truncado. Para um imóvel só, use consultar_situacao_imovel_scaza.",
+        "Lista os débitos das contas (valor, vencimento, idConta), sem cópias repetidas, com quantidade e valor total de tudo o que veio; limite corta só a lista e marca truncado. Os filtros, inclusive o período de vencimento, são enviados à Scaza. Sem idsIntegracao, a consulta percorre a carteira toda e demora. Para um imóvel só, use consultar_situacao_imovel_scaza.",
       outputShape: {
         quantidade: z.number().optional().describe("Débitos encontrados, antes do limite."),
         valorTotal: z.number().optional().describe("Soma dos valores encontrados, antes do limite."),
@@ -245,7 +245,7 @@ export function scazaTools(client: ScazaClient): ToolDefinition[] {
       name: "listar_inconsistencias_scaza",
       title: "Listar inconsistências na Scaza",
       description:
-        "Lista as contas que a Scaza não consegue ler (login do portal errado, dado ausente), com imóvel, tipo de conta e motivo, para corrigir cadastros. idsIntegracao (de listar_imoveis_scaza) e idsTipoConta (de listar_cadastros_scaza com cadastro=tipos_conta) vão juntos na consulta; sem eles, vem a carteira toda. total conta tudo antes do limite. Um imóvel só: consultar_situacao_imovel_scaza. Os logins nunca são devolvidos.",
+        "Lista as contas que a Scaza não consegue ler (login do portal errado, dado ausente), com imóvel, tipo de conta e motivo, para corrigir cadastros; os logins nunca são devolvidos. Filtre por idsIntegracao (de listar_imoveis_scaza) e/ou idsTipoConta (de listar_cadastros_scaza), que juntos se restringem; sem filtro, vem tudo. total conta tudo antes do limite. Para um imóvel só, use consultar_situacao_imovel_scaza.",
       outputShape: {
         total: z.number().optional().describe("Contas ilegíveis encontradas, antes do limite."),
         inconsistencias: registros(CAMPOS_INCONSISTENCIA),
@@ -273,7 +273,7 @@ export function scazaTools(client: ScazaClient): ToolDefinition[] {
       name: "listar_cadastros_scaza",
       title: "Listar cadastros de apoio da Scaza",
       description:
-        "Lista os tipos de conta (concessionárias, prefeituras, condomínios) ou os grupos de imóveis, com id, descrição e situação. cadastro=tipos_conta dá os ids de idsTipoConta em consultar_debitos_scaza e listar_inconsistencias_scaza; cadastro=grupos mostra os grupos que aparecem em consultar_situacao_imovel_scaza. busca é um trecho da descrição filtrado pela própria Scaza (ex.: busca=energia). Volta tudo de uma vez, sem paginação.",
+        "Lista os tipos de conta (concessionárias, prefeituras, condomínios) ou os grupos de imóveis, com id, descrição e situação, tudo numa resposta. Use para achar os ids de idsTipoConta de consultar_debitos_scaza e listar_inconsistencias_scaza, ou para ver os grupos. busca é um trecho da descrição, filtrado pela própria Scaza (ex.: energia). Para listar imóveis, use listar_imoveis_scaza.",
       outputShape: {
         itens: registros("Tipos de conta: id, descricao, situacao, emiteBoleto. Grupos: id, descricao, ativo."),
       },
