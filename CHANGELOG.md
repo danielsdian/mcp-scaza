@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.1](https://github.com/danielsdian/mcp-scaza/compare/v3.0.0...v3.0.1) (2026-12-28)
+
+
+### Corrigido
+
+* **scaza:** melhorar descrições das ferramentas (TDQS) ([#41](https://github.com/danielsdian/mcp-scaza/issues/41)) ([0081d0d](https://github.com/danielsdian/mcp-scaza/commit/0081d0d13b4f2e0fb8c7b4e85e85197627bbffa6))
+
 ## [3.0.0](https://github.com/danielsdian/mcp-scaza/compare/v2.1.0...v3.0.0) (2026-12-27)
 
 
