@@ -12,11 +12,11 @@ import { loadScazaConfig } from "../src/config.js";
 import { createScazaServer } from "../src/server.js";
 
 /**
- * Limite de caracteres da descrição de uma ferramenta (cerca de 130 tokens). Subiu de 350 para 450 em
- * 22/12/2026 para caber a sintaxe e a interação dos parâmetros que o TDQS pede. Cada frase deve
- * trazer informação útil (regra 8 do AGENTS.md).
+ * Teto de segurança da descrição de uma ferramenta, não uma meta: há relatos de que o Claude Code
+ * corta em 2.048 caracteres. Detalhar vale mais que encurtar (o TDQS cobra detalhe); cada frase deve
+ * trazer informação útil e o essencial vem primeiro (regra 8 do AGENTS.md).
  */
-const MAX_DESCRICAO = 450;
+const MAX_DESCRICAO = 2_000;
 /** Limite de caracteres da descrição de um parâmetro (o maior é o `campos` das escritas de imóvel). */
 const MAX_DESCRICAO_PARAMETRO = 300;
 
