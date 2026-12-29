@@ -8,6 +8,8 @@
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18577/badge)](https://www.bestpractices.dev/projects/18577)
 [![OpenSSF Baseline](https://www.bestpractices.dev/projects/18577/baseline)](https://www.bestpractices.dev/projects/18577/baseline-3)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=danielsdian_mcp-scaza&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=danielsdian_mcp-scaza)
+[![CodeFactor](https://www.codefactor.io/repository/github/danielsdian/mcp-scaza/badge)](https://www.codefactor.io/repository/github/danielsdian/mcp-scaza)
+[![Glama](https://glama.ai/mcp/servers/danielsdian/mcp-scaza/badges/score.svg)](https://glama.ai/mcp/servers/danielsdian/mcp-scaza)
 [![SLSA 3](https://slsa.dev/images/gh-badge-level3.svg)](https://slsa.dev)
 [![Release](https://img.shields.io/github/v/release/danielsdian/mcp-scaza?label=release&color=blue)](https://github.com/danielsdian/mcp-scaza/releases)
 [![Licença: AGPL-3.0](https://img.shields.io/badge/licen%C3%A7a-AGPL--3.0-blue)](LICENSE)
