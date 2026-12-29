@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.5](https://github.com/danielsdian/mcp-scaza/compare/v3.0.4...v3.0.5) (2026-12-29)
+
+
+### Corrigido
+
+* **scaza:** dizer que listar_inconsistencias_scaza não altera cadastros (TDQS) ([#52](https://github.com/danielsdian/mcp-scaza/issues/52)) ([cea2c7b](https://github.com/danielsdian/mcp-scaza/commit/cea2c7bd5627d3d5f5f56510acc95997a9d4de3e))
+
 ## [3.0.4](https://github.com/danielsdian/mcp-scaza/compare/v3.0.3...v3.0.4) (2026-12-29)
 
 
