@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.3](https://github.com/danielsdian/mcp-scaza/compare/v3.0.2...v3.0.3) (2026-12-29)
+
+
+### Corrigido
+
+* **scaza:** explicar total, limite e cadastros nas descrições (TDQS) ([#47](https://github.com/danielsdian/mcp-scaza/issues/47)) ([bd277c1](https://github.com/danielsdian/mcp-scaza/commit/bd277c14d16db0898ea70313ca366e97682d487b))
+
 ## [3.0.2](https://github.com/danielsdian/mcp-scaza/compare/v3.0.1...v3.0.2) (2026-12-29)
 
 
