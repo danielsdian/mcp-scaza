@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.2](https://github.com/danielsdian/mcp-scaza/compare/v3.0.1...v3.0.2) (2026-12-29)
+
+
+### Corrigido
+
+* **scaza:** detalhar parâmetros nas descrições (TDQS) ([#45](https://github.com/danielsdian/mcp-scaza/issues/45)) ([9d322e9](https://github.com/danielsdian/mcp-scaza/commit/9d322e9fa3197df11deb8c92092c73acfa36729c))
+
 ## [3.0.1](https://github.com/danielsdian/mcp-scaza/compare/v3.0.0...v3.0.1) (2026-12-28)
 
 
