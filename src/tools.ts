@@ -206,7 +206,7 @@ export function scazaTools(client: ScazaClient): ToolDefinition[] {
       name: "consultar_debitos_scaza",
       title: "Consultar débitos na Scaza",
       description:
-        "Lista os débitos das contas (valor, vencimento, idConta), sem cópias repetidas, com quantidade e valor total de tudo o que veio; limite corta só a lista e marca truncado; não há próxima página, então aumente limite (até 1000) ou filtre mais. Os filtros, inclusive o período de vencimento, são enviados à Scaza. Sem idsIntegracao, a consulta percorre a carteira toda e demora. Para um imóvel só, use consultar_situacao_imovel_scaza.",
+        "Lista os débitos das contas (valor, vencimento, idConta), na ordem em que a Scaza devolve e sem cópias repetidas, com quantidade e valor total de tudo o que veio; limite corta só a lista e marca truncado; não há próxima página, então aumente limite (até 1000) ou filtre mais. Os filtros, inclusive o período de vencimento, são enviados à Scaza. Sem idsIntegracao, a consulta percorre a carteira toda e demora. Para um imóvel só, use consultar_situacao_imovel_scaza.",
       outputShape: {
         quantidade: z.number().optional().describe("Débitos encontrados, antes do limite."),
         valorTotal: z.number().optional().describe("Soma dos valores encontrados, antes do limite."),

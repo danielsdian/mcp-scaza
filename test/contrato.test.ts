@@ -13,10 +13,11 @@ import { createScazaServer } from "../src/server.js";
 
 /**
  * Limite de caracteres da descrição de uma ferramenta (cerca de 130 tokens). Subiu de 350 para 450 em
- * 22/12/2026 para caber a sintaxe e a interação dos parâmetros que o TDQS pede. Cada frase deve
- * trazer informação útil (regra 8 do AGENTS.md).
+ * 22/12/2026 para caber a sintaxe e a interação dos parâmetros que o TDQS pede, e para 700 em
+ * 29/12/2026: descrições detalhadas valem mais que curtas. Cada frase deve trazer informação útil
+ * (regra 8 do AGENTS.md).
  */
-const MAX_DESCRICAO = 450;
+const MAX_DESCRICAO = 700;
 /** Limite de caracteres da descrição de um parâmetro (o maior é o `campos` das escritas de imóvel). */
 const MAX_DESCRICAO_PARAMETRO = 300;
 

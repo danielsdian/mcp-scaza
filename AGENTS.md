@@ -22,7 +22,7 @@ Não leia inteiro (busque o trecho): `CHANGELOG.md`, `ASSURANCE_CASE.md`, `.best
 6. **Repositório público e genérico.** Nenhum domínio, empresa, telefone, conta, caminho pessoal ou ID de licença real; use `mcp.exemplo.com.br`.
 7. **URL de conector remoto é credencial.** Nunca a escreva em arquivos, issues, PRs ou logs.
 8. **Economia de tokens.** Cada ferramenta e cada resposta custa tokens em toda conversa:
-   - descrição da ferramenta concisa, sem teto de frases, em que cada frase traz informação útil (o que devolve, quando usar ou não, comportamento), sem repetir o esquema; `describe()` de parâmetro em poucas palavras, sem repetir o que as instruções do servidor já dizem (máscara, formato de data);
+   - descrição da ferramenta detalhada (não cortar informação por concisão), sem teto de frases, em que cada frase traz informação útil (o que devolve, quando usar ou não, comportamento), sem repetir o esquema; `describe()` de parâmetro em poucas palavras, sem repetir o que as instruções do servidor já dizem (máscara, formato de data);
    - prefira um parâmetro (`papel`, `tipo`, `detalhado`) a ferramentas quase iguais;
    - respostas enxutas por padrão: colunas principais, `completo: true` para o resto, paginação com padrão pequeno;
    - ferramentas desligadas não são registradas;
