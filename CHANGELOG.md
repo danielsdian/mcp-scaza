@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.0.4](https://github.com/danielsdian/mcp-scaza/compare/v3.0.3...v3.0.4) (2026-12-29)
+
+
+### Corrigido
+
+* **scaza:** descrições em parágrafos, com a ordem das inconsistências e o que cada cadastro traz (TDQS) ([f96db07](https://github.com/danielsdian/mcp-scaza/commit/f96db07f98c695cf14a2dd7511c5cc040f6f873d))
+* **scaza:** explicar ordem, corte e cadastros nas descrições (TDQS) ([#50](https://github.com/danielsdian/mcp-scaza/issues/50)) ([f96db07](https://github.com/danielsdian/mcp-scaza/commit/f96db07f98c695cf14a2dd7511c5cc040f6f873d))
+
 ## [3.0.3](https://github.com/danielsdian/mcp-scaza/compare/v3.0.2...v3.0.3) (2026-12-29)
 
 
