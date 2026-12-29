@@ -8,7 +8,7 @@ type: check
 
 ## O que conferir
 
-- Descrição em português, detalhada: na dúvida, diga o que muda o uso em vez de cortar por tamanho. Cada frase traz informação útil: o que a ferramenta faz e devolve, quando usar e quando não usar (com o nome da ferramenta certa) e o que no comportamento muda o uso (paginação, cortes, erros, o que não grava). Sem repetir o que o esquema dos parâmetros ou as instruções do servidor já dizem (máscara, formato de data). Não há teto de frases; o limite é o do teste de contrato (600 caracteres); se faltar espaço para um fato útil, aumente o limite no mesmo PR.
+- Descrição em português, detalhada: na dúvida, diga o que muda o uso em vez de cortar por tamanho. Cada frase traz informação útil: o que a ferramenta faz e devolve, quando usar e quando não usar (com o nome da ferramenta certa) e o que no comportamento muda o uso (paginação, cortes, erros, o que não grava). Sem repetir o que o esquema dos parâmetros ou as instruções do servidor já dizem (máscara, formato de data). Não há teto de frases; o teto do teste de contrato (2.000 caracteres por descrição) é uma trava de segurança, não uma meta; ponha o essencial primeiro.
 - Parâmetros descritos em poucas palavras.
 - Respostas enxutas por padrão, com paginação de padrão pequeno.
 - Mudança de nome, modo ou parâmetro atualiza `docs/INTERFACES.md` (`npm run interfaces`). O texto da descrição não entra nesse arquivo.
