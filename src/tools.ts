@@ -245,7 +245,7 @@ export function scazaTools(client: ScazaClient): ToolDefinition[] {
       name: "listar_inconsistencias_scaza",
       title: "Listar inconsistências na Scaza",
       description:
-        "Lista as contas que a Scaza não consegue ler (login do portal errado, dado ausente), para corrigir cadastros.\n\nCada linha é uma conta, com o imóvel, o tipo e o motivo. O imóvel pode repetir, e os logins nunca são devolvidos. As linhas vêm na ordem em que a Scaza devolve. O total conta tudo o que veio; limite corta só a lista, e não há próxima página, então aumente limite (até 1000) ou filtre mais.\n\nOs filtros idsIntegracao (de listar_imoveis_scaza) e idsTipoConta (de listar_cadastros_scaza com cadastro=tipos_conta) juntos se restringem; sem eles, vem tudo.\n\nPara um imóvel só, use consultar_situacao_imovel_scaza.",
+        "Lista as contas que a Scaza não consegue ler (login do portal errado, dado ausente), para corrigir cadastros. O conector só lê e não altera cadastros.\n\nCada linha é uma conta, com o imóvel, o tipo e o motivo. O imóvel pode repetir, e os logins nunca são devolvidos. As linhas vêm na ordem em que a Scaza devolve. O total conta tudo o que veio; limite corta só a lista, e não há próxima página, então aumente limite (até 1000) ou filtre mais.\n\nOs filtros idsIntegracao (de listar_imoveis_scaza) e idsTipoConta (de listar_cadastros_scaza com cadastro=tipos_conta) juntos se restringem; sem eles, vem tudo.\n\nPara um imóvel só, use consultar_situacao_imovel_scaza.",
       outputShape: {
         total: z.number().optional().describe("Contas ilegíveis encontradas, antes do limite."),
         inconsistencias: registros(CAMPOS_INCONSISTENCIA),
