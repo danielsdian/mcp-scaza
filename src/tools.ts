@@ -109,7 +109,7 @@ export function scazaTools(client: ScazaClient): ToolDefinition[] {
       name: "listar_imoveis_scaza",
       title: "Listar imóveis da Scaza",
       description:
-        "Lista os imóveis da Scaza (id, idIntegracao, descrição), na ordem da API, para achar o idIntegracao das outras ferramentas. O conector baixa o catálogo inteiro a cada chamada e aplica nele busca, limite e deslocamento; total conta o que passou na busca, em que os acentos precisam bater. Com o idIntegracao, use consultar_situacao_imovel_scaza; para tipos de conta e grupos, listar_cadastros_scaza.",
+        "Lista os imóveis da Scaza (id, idIntegracao, descrição), na ordem da API, para achar o idIntegracao das outras ferramentas.\n\nA cada chamada, o conector baixa o catálogo inteiro e só então aplica busca, limite e deslocamento. O total conta os imóveis que passaram na busca, antes da página. A busca não diferencia maiúsculas, mas os acentos precisam bater.\n\nCom o idIntegracao, use consultar_situacao_imovel_scaza; para tipos de conta e grupos, listar_cadastros_scaza.",
       outputShape: {
         total: z.number().optional().describe("Imóveis que passaram na busca, antes da página."),
         imoveis: registros("Imóveis: id, idIntegracao (chave das outras ferramentas), descricao."),
@@ -123,7 +123,7 @@ export function scazaTools(client: ScazaClient): ToolDefinition[] {
           .min(0)
           .max(100_000)
           .optional()
-          .describe("Itens a pular; some o limite para a próxima página."),
+          .describe("Itens a pular. Para a próxima página, some o limite ao deslocamento atual."),
       },
       run: async (a) => {
         const busca = (a.busca as string | undefined)?.toLocaleLowerCase("pt-BR");
@@ -245,7 +245,7 @@ export function scazaTools(client: ScazaClient): ToolDefinition[] {
       name: "listar_inconsistencias_scaza",
       title: "Listar inconsistências na Scaza",
       description:
-        "Lista as contas que a Scaza não consegue ler (login do portal errado, dado ausente), para corrigir cadastros. Vem uma linha por conta, com o imóvel, o tipo e o motivo; o imóvel pode repetir, e os logins nunca são devolvidos. idsIntegracao (de listar_imoveis_scaza) e idsTipoConta (de listar_cadastros_scaza com cadastro=tipos_conta) juntos se restringem; sem filtro, vem tudo. total conta tudo antes do limite. Para um imóvel só, use consultar_situacao_imovel_scaza.",
+        "Lista as contas que a Scaza não consegue ler (login do portal errado, dado ausente), para corrigir cadastros.\n\nCada linha é uma conta, com o imóvel, o tipo e o motivo. O imóvel pode repetir, e os logins nunca são devolvidos. As linhas vêm na ordem em que a Scaza devolve. O total conta tudo o que veio; limite corta só a lista, e não há próxima página, então aumente limite (até 1000) ou filtre mais.\n\nOs filtros idsIntegracao (de listar_imoveis_scaza) e idsTipoConta (de listar_cadastros_scaza com cadastro=tipos_conta) juntos se restringem; sem eles, vem tudo.\n\nPara um imóvel só, use consultar_situacao_imovel_scaza.",
       outputShape: {
         total: z.number().optional().describe("Contas ilegíveis encontradas, antes do limite."),
         inconsistencias: registros(CAMPOS_INCONSISTENCIA),
@@ -273,7 +273,7 @@ export function scazaTools(client: ScazaClient): ToolDefinition[] {
       name: "listar_cadastros_scaza",
       title: "Listar cadastros de apoio da Scaza",
       description:
-        "Lista tipos de conta (cadastro=tipos_conta: concessionárias, prefeituras, condomínios) ou grupos de imóveis (cadastro=grupos), com id, descrição e situação, sem paginação. Use para achar os ids de idsTipoConta de consultar_debitos_scaza e listar_inconsistencias_scaza; cadastro=grupos mostra os grupos que aparecem em consultar_situacao_imovel_scaza. busca é um trecho da descrição, filtrado pela própria Scaza (ex.: energia). Para listar imóveis, use listar_imoveis_scaza.",
+        "Lista um cadastro de apoio, sem paginação: tipos de conta (cadastro=tipos_conta), como concessionárias, prefeituras e condomínios, ou grupos de imóveis (cadastro=grupos). Cada item traz id e descrição, mais a situação nos tipos de conta e o campo ativo nos grupos.\n\nUse para achar os ids de idsTipoConta de consultar_debitos_scaza e listar_inconsistencias_scaza. Os grupos são os que aparecem em consultar_situacao_imovel_scaza. A busca é um trecho da descrição, filtrado pela própria Scaza (ex.: energia).\n\nPara listar imóveis, use listar_imoveis_scaza.",
       outputShape: {
         itens: registros("Tipos de conta: id, descricao, situacao, emiteBoleto. Grupos: id, descricao, ativo."),
       },
