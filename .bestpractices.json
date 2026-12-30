@@ -157,7 +157,7 @@
   "code_of_conduct_status": "Met",
   "code_review_standards_justification": "Review requirements are documented: https://github.com/danielsdian/mcp-scaza/blob/main/CONTRIBUTING.md#revis%C3%A3o",
   "code_review_standards_status": "Met",
-  "coding_standards_enforced_justification": "CI enforces style on every pull request as a required check (estilo): Biome for TypeScript and JavaScript.",
+  "coding_standards_enforced_justification": "Every pull request has two required style checks: Biome formatting in CI (estilo) and Biome lint rules on Codacy.",
   "coding_standards_enforced_status": "Met",
   "coding_standards_justification": "CONTRIBUTING.md: strict TypeScript, Biome, .editorconfig, SPDX headers. https://github.com/danielsdian/mcp-scaza/blob/main/CONTRIBUTING.md",
   "coding_standards_status": "Met",
@@ -373,10 +373,10 @@
   "vulnerability_report_response_status": "N/A",
   "vulnerability_response_process_justification": "SECURITY.md documents the private reporting channel, response times and disclosure. https://github.com/danielsdian/mcp-scaza/blob/main/SECURITY.md",
   "vulnerability_response_process_status": "Met",
-  "warnings_fixed_justification": "Any typecheck, Biome or markdownlint error fails CI.",
+  "warnings_fixed_justification": "Any typecheck or formatting error fails CI, and new Biome or markdownlint findings fail the required Codacy check.",
   "warnings_fixed_status": "Met",
-  "warnings_justification": "TypeScript strict mode (tsc), Biome and markdownlint, all in CI.",
+  "warnings_justification": "TypeScript strict mode (tsc) in CI; Biome lint rules and markdownlint on Codacy.",
   "warnings_status": "Met",
-  "warnings_strict_justification": "tsconfig.json sets \"strict\": true and Biome runs its recommended rules; any finding fails CI.",
+  "warnings_strict_justification": "tsconfig.json sets \"strict\": true and Codacy runs Biome lint rules on every pull request.",
   "warnings_strict_status": "Met"
 }
