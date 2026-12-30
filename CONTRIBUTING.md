@@ -78,7 +78,7 @@ As versões anteriores à cisão estão no [mcp-superlogica-imobiliarias](https:
 
 - **Toda funcionalidade nova** vem com testes no mesmo PR; toda ferramenta confere a URL chamada, os parâmetros, o header de autenticação e o formato da resposta.
 - **Toda correção de bug** vem com um teste que falha sem a correção.
-- O CI roda typecheck, testes, cobertura (mínimo de 90% das instruções e 80% dos ramos), Biome, build, markdown, REUSE, DCO, o empacotamento `.mcpb` e o build repetível, e bloqueia o merge se algo falhar.
+- O CI roda typecheck, testes, cobertura (mínimo de 90% das instruções e 80% dos ramos), a formatação do Biome, build, REUSE, DCO, o empacotamento `.mcpb` e o build repetível, e bloqueia o merge se algo falhar. As regras de lint do Biome e o markdownlint são conferidos pelo Codacy, também obrigatório.
 
 ## Revisão
 
