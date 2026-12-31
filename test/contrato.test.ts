@@ -94,7 +94,7 @@ describe.each(Object.entries(variantes))("contrato MCP: %s", (_nome, carregar) =
   it("não aceita URL, caminho ou método vindos do modelo", async () => {
     for (const t of await carregar()) {
       for (const campo of Object.keys(t.inputSchema.properties ?? {})) {
-        expect(campo, `${t.name}.${campo}`).not.toMatch(/^(url|uri|path|caminho|rota|method|metodo|endpoint)$/iu);
+        expect(campo, `${t.name}.${campo}`).not.toMatch(/^(url|uri|path|caminho|rota|method|metodo|endpoint)$/i);
       }
     }
   });

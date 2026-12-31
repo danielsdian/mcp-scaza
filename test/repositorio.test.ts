@@ -106,7 +106,7 @@ describe("imports e núcleo", () => {
 
 describe("escrita HTTP só em escrita/", () => {
   const fontes = arquivos.filter((f) => /^src\/.*\.ts$/u.test(f) && !eTeste(f));
-  const VERBO = /\bmethod\s*:\s*["'`](POST|PUT|PATCH|DELETE)["'`]/iu;
+  const VERBO = /\bmethod\s*:\s*["'`](POST|PUT|PATCH|DELETE)["'`]/i;
   const EXCECOES = ["src/client.ts"];
 
   it("nenhum método de escrita fora de escrita/, salvo as exceções documentadas", () => {
@@ -119,7 +119,7 @@ describe("escrita HTTP só em escrita/", () => {
     const texto = ler("src/client.ts");
     expect(texto).toContain('ROTAS_POST = ["/logar", "/consultar-debitos", "/obter-inconsistencias"] as const');
     expect(texto.match(/\bmethod\s*:\s*["'`]POST["'`]/gu)?.length).toBe(1);
-    expect(texto).not.toMatch(/\bmethod\s*:\s*["'`](PUT|PATCH|DELETE)["'`]/iu);
+    expect(texto).not.toMatch(/\bmethod\s*:\s*["'`](PUT|PATCH|DELETE)["'`]/i);
     expect(texto).toContain("if (!ROTAS_POST.includes(rota))");
     expect(texto).toContain('redirect: "error"');
   });
@@ -137,7 +137,7 @@ describe("hardening da imagem", () => {
   it("todo FROM de imagem externa fixado por @sha256", () => {
     const estagios = new Set<string>();
     for (const l of instrucoes()) {
-      const m = /^FROM\s+(?:--\S+\s+)*(\S+)(?:\s+AS\s+(\S+))?/iu.exec(l);
+      const m = /^FROM\s+(?:--\S+\s+)*(\S+)(?:\s+AS\s+(\S+))?/i.exec(l);
       if (!m) continue;
       if (!estagios.has(m[1])) expect(m[1], l).toMatch(/@sha256:[0-9a-f]{64}$/u);
       if (m[2]) estagios.add(m[2]);
@@ -146,13 +146,13 @@ describe("hardening da imagem", () => {
 
   it("roda sem root, em tag estável, com HEALTHCHECK sem curl e sem credenciais em ENV/ARG", () => {
     const linhas = instrucoes();
-    const users = linhas.filter((l) => /^USER\s/iu.test(l)).map((l) => l.split(/\s+/u)[1]);
+    const users = linhas.filter((l) => /^USER\s/i.test(l)).map((l) => l.split(/\s+/u)[1]);
     expect(users.at(-1)).toBeDefined();
     expect(users.at(-1)).not.toMatch(/^(root|0)(:|$)/u);
-    for (const l of linhas.filter((x) => /^FROM\s/iu.test(x))) {
-      expect(/:([^@\s]+)@/u.exec(l)?.[1] ?? "", l).not.toMatch(/(alpha|beta|rc|\d(a|b)\d)/iu);
+    for (const l of linhas.filter((x) => /^FROM\s/i.test(x))) {
+      expect(/:([^@\s]+)@/u.exec(l)?.[1] ?? "", l).not.toMatch(/(alpha|beta|rc|\d(a|b)\d)/i);
     }
-    const checks = linhas.filter((l) => /^HEALTHCHECK\s/iu.test(l));
+    const checks = linhas.filter((l) => /^HEALTHCHECK\s/i.test(l));
     expect(checks).toHaveLength(1);
     expect(checks[0]).toMatch(/--interval=\S+/u);
     expect(checks[0]).toMatch(/--timeout=\S+/u);
@@ -160,14 +160,14 @@ describe("hardening da imagem", () => {
     expect(
       linhas.filter(
         (l) =>
-          /^(ENV|ARG)\s/iu.test(l) && /(TOKEN|SECRET|PASSWORD|PASSWD|SENHA|API_?KEY|PRIVATE_?KEY|CREDENTIAL)/iu.test(l),
+          /^(ENV|ARG)\s/i.test(l) && /(TOKEN|SECRET|PASSWORD|PASSWD|SENHA|API_?KEY|PRIVATE_?KEY|CREDENTIAL)/i.test(l),
       ),
     ).toEqual([]);
   });
 
   it("a imagem final aplica as correções do Alpine e não leva o npm", () => {
     const linhas = instrucoes();
-    const inicio = linhas.map((l) => /^FROM\s/iu.test(l)).lastIndexOf(true);
+    const inicio = linhas.map((l) => /^FROM\s/i.test(l)).lastIndexOf(true);
     const final = linhas.slice(inicio).join("\n");
     expect(final).toContain("apk upgrade --no-cache");
     expect(final).toMatch(/rm -rf \/usr\/local\/lib\/node_modules\/npm/u);
@@ -294,12 +294,12 @@ describe("VEX (OpenVEX)", () => {
 });
 
 describe("anti-vazamento e documentação", () => {
-  const BINARIOS = /\.(png|jpe?g|gif|ico|pdf|woff2?|zip|gz)$/iu;
+  const BINARIOS = /\.(png|jpe?g|gif|ico|pdf|woff2?|zip|gz)$/i;
   const analisaveis = arquivos.filter((f) => !eTeste(f) && !BINARIOS.test(f) && f !== "package-lock.json");
 
   it("não versiona .env (exceto .env.example) nem bancos de dados", () => {
     const ruins = arquivos.filter((f) => /(^|\/)\.env(\..+)?$/u.test(f) && !f.endsWith(".env.example"));
-    const bancos = arquivos.filter((f) => /\.(db|sqlite3?)(-wal|-shm)?$/iu.test(f));
+    const bancos = arquivos.filter((f) => /\.(db|sqlite3?)(-wal|-shm)?$/i.test(f));
     expect([...ruins, ...bancos]).toEqual([]);
   });
 
@@ -333,7 +333,7 @@ describe("anti-vazamento e documentação", () => {
         .replace(/`[^`\n]*`/gu, "");
       for (const m of semCodigo.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/gu)) {
         const alvo = m[1];
-        if (/^([a-z][a-z0-9+.-]*:|#|\/\/)/iu.test(alvo)) continue;
+        if (/^([a-z][a-z0-9+.-]*:|#|\/\/)/i.test(alvo)) continue;
         const caminho = decodeURI(alvo.split("#")[0].split("?")[0]);
         if (!caminho || caminho.startsWith("/")) continue;
         if (!existsSync(resolve(RAIZ, dirname(f), caminho))) quebrados.push(`${f} -> ${alvo}`);
