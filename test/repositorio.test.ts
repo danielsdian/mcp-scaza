@@ -21,14 +21,14 @@ const arquivos = execFileSync("git", ["ls-files", "-z"], { cwd: RAIZ, maxBuffer:
   .filter((f) => f && existsSync(join(RAIZ, f)));
 
 const ler = (f: string) => readFileSync(join(RAIZ, f), "utf8");
-const eTeste = (f: string) => /\.test\.[cm]?[jt]s$/.test(f);
+const eTeste = (f: string) => /\.test\.[cm]?[jt]s$/u.test(f);
 const pkg = JSON.parse(ler("package.json")) as {
   dependencies: Record<string, string>;
   devDependencies: Record<string, string>;
 };
 
 describe("cabeçalho SPDX", () => {
-  const codigo = arquivos.filter((f) => /\.(ts|sh|mjs)$/.test(f));
+  const codigo = arquivos.filter((f) => /\.(ts|sh|mjs)$/u.test(f));
 
   it("há arquivos de código para verificar", () => {
     expect(codigo.length).toBeGreaterThan(5);
@@ -41,7 +41,7 @@ describe("cabeçalho SPDX", () => {
       const linhas = ler(f).split("\n");
       const primeira = linhas[0].startsWith("#!") ? linhas[1] : linhas[0];
       // REUSE-IgnoreStart
-      return !/^(\/\/|#) SPDX-License-Identifier: AGPL-3\.0-only\s*$/.test(primeira ?? "");
+      return !/^(\/\/|#) SPDX-License-Identifier: AGPL-3\.0-only\s*$/u.test(primeira ?? "");
       // REUSE-IgnoreEnd
     });
     expect(sem).toEqual([]);
@@ -51,8 +51,8 @@ describe("cabeçalho SPDX", () => {
     const sem = codigo.filter((f) => {
       const linhas = ler(f).split("\n");
       const base = linhas[0].startsWith("#!") ? 1 : 0;
-      const spdx = linhas.findIndex((l, i) => i >= base && /SPDX-License-Identifier/.test(l));
-      return !/^(\/\/|#) Copyright \(C\) \d{4}\b.+/.test(linhas[spdx + 1] ?? "");
+      const spdx = linhas.findIndex((l, i) => i >= base && /SPDX-License-Identifier/u.test(l));
+      return !/^(\/\/|#) Copyright \(C\) \d{4}\b.+/u.test(linhas[spdx + 1] ?? "");
     });
     expect(sem).toEqual([]);
   });
@@ -60,7 +60,7 @@ describe("cabeçalho SPDX", () => {
 
 describe("imports e núcleo", () => {
   const fontes = arquivos.filter((f) => f.startsWith("src/") && f.endsWith(".ts"));
-  const importsDe = (f: string) => [...ler(f).matchAll(/(?:from|import)\s*\(?\s*["']([^"']+)["']/g)].map((m) => m[1]);
+  const importsDe = (f: string) => [...ler(f).matchAll(/(?:from|import)\s*\(?\s*["']([^"']+)["']/gu)].map((m) => m[1]);
 
   it("src/ só importa caminhos relativos, módulos node: e dependências declaradas", () => {
     const deps = new Set(Object.keys(pkg.dependencies));
@@ -87,7 +87,7 @@ describe("imports e núcleo", () => {
   });
 
   it("o núcleo vem do npm, por alias, em versão exata (nunca intervalo, tag ou latest)", () => {
-    expect(pkg.dependencies["@mcp-imobiliarias/core"]).toMatch(/^npm:@danielsdian\/mcp-core@\d+\.\d+\.\d+$/);
+    expect(pkg.dependencies["@mcp-imobiliarias/core"]).toMatch(/^npm:@danielsdian\/mcp-core@\d+\.\d+\.\d+$/u);
   });
 
   it("o lockfile instala o núcleo com integridade e do registro do npm", () => {
@@ -97,15 +97,15 @@ describe("imports e núcleo", () => {
     const nucleo = lock.packages["node_modules/@mcp-imobiliarias/core"];
     expect(nucleo?.name).toBe("@danielsdian/mcp-core");
     expect(nucleo?.resolved).toMatch(
-      /^https:\/\/registry\.npmjs\.org\/@danielsdian\/mcp-core\/-\/mcp-core-[\d.]+\.tgz$/,
+      /^https:\/\/registry\.npmjs\.org\/@danielsdian\/mcp-core\/-\/mcp-core-[\d.]+\.tgz$/u,
     );
-    expect(nucleo?.integrity).toMatch(/^sha512-/);
+    expect(nucleo?.integrity).toMatch(/^sha512-/u);
     expect(pkg.dependencies["@mcp-imobiliarias/core"]).toBe(`npm:@danielsdian/mcp-core@${nucleo?.version}`);
   });
 });
 
 describe("escrita HTTP só em escrita/", () => {
-  const fontes = arquivos.filter((f) => /^src\/.*\.ts$/.test(f) && !eTeste(f));
+  const fontes = arquivos.filter((f) => /^src\/.*\.ts$/u.test(f) && !eTeste(f));
   const VERBO = /\bmethod\s*:\s*["'`](POST|PUT|PATCH|DELETE)["'`]/i;
   const EXCECOES = ["src/client.ts"];
 
@@ -118,7 +118,7 @@ describe("escrita HTTP só em escrita/", () => {
   it("a exceção da Scaza só faz POST nas três rotas fixas", () => {
     const texto = ler("src/client.ts");
     expect(texto).toContain('ROTAS_POST = ["/logar", "/consultar-debitos", "/obter-inconsistencias"] as const');
-    expect(texto.match(/\bmethod\s*:\s*["'`]POST["'`]/g)?.length).toBe(1);
+    expect(texto.match(/\bmethod\s*:\s*["'`]POST["'`]/gu)?.length).toBe(1);
     expect(texto).not.toMatch(/\bmethod\s*:\s*["'`](PUT|PATCH|DELETE)["'`]/i);
     expect(texto).toContain("if (!ROTAS_POST.includes(rota))");
     expect(texto).toContain('redirect: "error"');
@@ -129,7 +129,7 @@ describe("hardening da imagem", () => {
   const ARQ = "docker/node.Dockerfile";
   const instrucoes = () =>
     ler(ARQ)
-      .replace(/\\\n/g, " ")
+      .replace(/\\\n/gu, " ")
       .split("\n")
       .map((l) => l.trim())
       .filter((l) => l && !l.startsWith("#"));
@@ -139,24 +139,24 @@ describe("hardening da imagem", () => {
     for (const l of instrucoes()) {
       const m = /^FROM\s+(?:--\S+\s+)*(\S+)(?:\s+AS\s+(\S+))?/i.exec(l);
       if (!m) continue;
-      if (!estagios.has(m[1])) expect(m[1], l).toMatch(/@sha256:[0-9a-f]{64}$/);
+      if (!estagios.has(m[1])) expect(m[1], l).toMatch(/@sha256:[0-9a-f]{64}$/u);
       if (m[2]) estagios.add(m[2]);
     }
   });
 
   it("roda sem root, em tag estável, com HEALTHCHECK sem curl e sem credenciais em ENV/ARG", () => {
     const linhas = instrucoes();
-    const users = linhas.filter((l) => /^USER\s/i.test(l)).map((l) => l.split(/\s+/)[1]);
+    const users = linhas.filter((l) => /^USER\s/i.test(l)).map((l) => l.split(/\s+/u)[1]);
     expect(users.at(-1)).toBeDefined();
-    expect(users.at(-1)).not.toMatch(/^(root|0)(:|$)/);
+    expect(users.at(-1)).not.toMatch(/^(root|0)(:|$)/u);
     for (const l of linhas.filter((x) => /^FROM\s/i.test(x))) {
-      expect(/:([^@\s]+)@/.exec(l)?.[1] ?? "", l).not.toMatch(/(alpha|beta|rc|\d(a|b)\d)/i);
+      expect(/:([^@\s]+)@/u.exec(l)?.[1] ?? "", l).not.toMatch(/(alpha|beta|rc|\d(a|b)\d)/i);
     }
     const checks = linhas.filter((l) => /^HEALTHCHECK\s/i.test(l));
     expect(checks).toHaveLength(1);
-    expect(checks[0]).toMatch(/--interval=\S+/);
-    expect(checks[0]).toMatch(/--timeout=\S+/);
-    expect(checks[0]).not.toMatch(/\bcurl\b/);
+    expect(checks[0]).toMatch(/--interval=\S+/u);
+    expect(checks[0]).toMatch(/--timeout=\S+/u);
+    expect(checks[0]).not.toMatch(/\bcurl\b/u);
     expect(
       linhas.filter(
         (l) =>
@@ -170,7 +170,7 @@ describe("hardening da imagem", () => {
     const inicio = linhas.map((l) => /^FROM\s/i.test(l)).lastIndexOf(true);
     const final = linhas.slice(inicio).join("\n");
     expect(final).toContain("apk upgrade --no-cache");
-    expect(final).toMatch(/rm -rf \/usr\/local\/lib\/node_modules\/npm/);
+    expect(final).toMatch(/rm -rf \/usr\/local\/lib\/node_modules\/npm/u);
   });
 
   it("mínimos da varredura: tar, glob e minimatch no lockfile", () => {
@@ -193,7 +193,7 @@ const job = (wf: string, nome: string) => {
   const ini = wf.indexOf(`\n  ${nome}:\n`);
   expect(ini, `job ${nome}`).toBeGreaterThan(-1);
   const resto = wf.slice(ini + 1);
-  const fim = resto.slice(1).search(/\n {2}[a-z][\w-]*:\n/);
+  const fim = resto.slice(1).search(/\n {2}[a-z][\w-]*:\n/u);
   return fim === -1 ? resto : resto.slice(0, fim + 1);
 };
 
@@ -205,10 +205,10 @@ describe("GitHub Actions e SLSA Build Level 3", () => {
   it("Actions fixadas por SHA completo", () => {
     const ruins: string[] = [];
     for (const wf of readdirSync(join(RAIZ, ".github/workflows")).filter((f) => f.endsWith(".yml"))) {
-      for (const m of ler(`.github/workflows/${wf}`).matchAll(/uses:\s*([^\s#]+)/g)) {
+      for (const m of ler(`.github/workflows/${wf}`).matchAll(/uses:\s*([^\s#]+)/gu)) {
         const alvo = m[1];
         if (alvo.startsWith("./")) continue;
-        if (!/@[0-9a-f]{40}$/.test(alvo)) ruins.push(`${wf}: ${alvo}`);
+        if (!/@[0-9a-f]{40}$/u.test(alvo)) ruins.push(`${wf}: ${alvo}`);
       }
     }
     expect(ruins).toEqual([]);
@@ -216,13 +216,13 @@ describe("GitHub Actions e SLSA Build Level 3", () => {
 
   it("release: o build só lê; o atestado fica em outro job do workflow reutilizável", () => {
     expect(job(release, `mcpb-${CURTO}`)).toContain("uses: ./.github/workflows/release-mcpb.yml");
-    expect(job(build, "build")).toMatch(/permissions:\n {6}contents: read\n {4}steps:/);
-    expect(job(build, "build")).not.toMatch(/id-token|attestations|attest-build-provenance/);
+    expect(job(build, "build")).toMatch(/permissions:\n {6}contents: read\n {4}steps:/u);
+    expect(job(build, "build")).not.toMatch(/id-token|attestations|attest-build-provenance/u);
     expect(job(build, "atestado")).toContain("actions/attest-build-provenance@");
-    expect(job(build, "atestado")).not.toMatch(/actions\/checkout|npm /);
+    expect(job(build, "atestado")).not.toMatch(/actions\/checkout|npm /u);
     const anexar = job(release, `anexar-${CURTO}`);
     expect(anexar).toContain('--signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-mcpb.yml"');
-    expect(anexar).not.toMatch(/id-token|attestations/);
+    expect(anexar).not.toMatch(/id-token|attestations/u);
   });
 
   it("release: publica VEX e proveniência e só publica o rascunho no fim", () => {
@@ -230,9 +230,12 @@ describe("GitHub Actions e SLSA Build Level 3", () => {
     expect(job(build, "atestado")).toContain('cp "$PACOTE" "$TAG.intoto.jsonl"');
     expect(release).toContain("dist-mcpb/*.intoto.jsonl");
     expect(release).toMatch(
-      new RegExp(`publicar-${CURTO}:\\n(?:.*\\n)*?    needs: \\[release-please, imagens-${CURTO}, anexar-${CURTO}\\]`),
+      new RegExp(
+        `publicar-${CURTO}:\\n(?:.*\\n)*?    needs: \\[release-please, imagens-${CURTO}, anexar-${CURTO}\\]`,
+        "u",
+      ),
     );
-    expect(release).not.toMatch(/gh release create/);
+    expect(release).not.toMatch(/gh release create/u);
     const cfg = JSON.parse(ler("release-please-config.json"));
     expect(cfg.draft).toBe(true);
     expect(cfg["force-tag-creation"]).toBe(true);
@@ -246,9 +249,9 @@ describe("GitHub Actions e SLSA Build Level 3", () => {
   });
 
   it("docker: publica só como workflow reutilizável e o job image não assina", () => {
-    expect(docker).not.toMatch(/\n {2}push:\n/);
+    expect(docker).not.toMatch(/\n {2}push:\n/u);
     expect(ler(".github/workflows/docker-main.yml")).toContain("uses: ./.github/workflows/docker.yml");
-    expect(job(docker, "image")).not.toMatch(/id-token|attestations|attest-build-provenance/);
+    expect(job(docker, "image")).not.toMatch(/id-token|attestations|attest-build-provenance/u);
     expect(job(docker, "atestado")).toContain("actions/attest-build-provenance@");
   });
 });
@@ -275,7 +278,7 @@ describe("VEX (OpenVEX)", () => {
   ];
 
   it("é um documento OpenVEX válido, com justificativa e evidência em todo not_affected", () => {
-    expect(vex["@context"]).toMatch(/^https:\/\/openvex\.dev\/ns\/v0\./);
+    expect(vex["@context"]).toMatch(/^https:\/\/openvex\.dev\/ns\/v0\./u);
     expect(vex.author).toBeTruthy();
     expect(vex.version).toBeGreaterThanOrEqual(1);
     for (const d of vex.statements) {
@@ -295,25 +298,25 @@ describe("anti-vazamento e documentação", () => {
   const analisaveis = arquivos.filter((f) => !eTeste(f) && !BINARIOS.test(f) && f !== "package-lock.json");
 
   it("não versiona .env (exceto .env.example) nem bancos de dados", () => {
-    const ruins = arquivos.filter((f) => /(^|\/)\.env(\..+)?$/.test(f) && !f.endsWith(".env.example"));
+    const ruins = arquivos.filter((f) => /(^|\/)\.env(\..+)?$/u.test(f) && !f.endsWith(".env.example"));
     const bancos = arquivos.filter((f) => /\.(db|sqlite3?)(-wal|-shm)?$/i.test(f));
     expect([...ruins, ...bancos]).toEqual([]);
   });
 
   it.each([
-    ["chave privada", /-----BEGIN [A-Z ]*PRIVATE KEY/],
-    ["chave do Google", /AIza[0-9A-Za-z_-]{20,}/],
-    ["token OAuth do Google", /ya29\.[0-9A-Za-z_-]{20,}/],
-    ["token do GitHub", /gh[pousr]_[0-9A-Za-z]{20,}/],
+    ["chave privada", /-----BEGIN [A-Z ]*PRIVATE KEY/u],
+    ["chave do Google", /AIza[0-9A-Za-z_-]{20,}/u],
+    ["token OAuth do Google", /ya29\.[0-9A-Za-z_-]{20,}/u],
+    ["token do GitHub", /gh[pousr]_[0-9A-Za-z]{20,}/u],
   ] as const)("não há %s", (_nome, re) => {
     expect(analisaveis.filter((f) => re.test(ler(f)))).toEqual([]);
   });
 
   it("não há IPs reais: só loopback, 0.0.0.0 e os blocos de documentação RFC 5737", () => {
-    const permitido = /^(127\.0\.0\.1|0\.0\.0\.0|192\.0\.2\.\d+|198\.51\.100\.\d+|203\.0\.113\.\d+)$/;
+    const permitido = /^(127\.0\.0\.1|0\.0\.0\.0|192\.0\.2\.\d+|198\.51\.100\.\d+|203\.0\.113\.\d+)$/u;
     const achados: string[] = [];
     for (const f of analisaveis) {
-      for (const m of ler(f).matchAll(/(?<![\d.])(\d{1,3}(?:\.\d{1,3}){3})(?![\d.]|\.\d)/g)) {
+      for (const m of ler(f).matchAll(/(?<![\d.])(\d{1,3}(?:\.\d{1,3}){3})(?![\d.]|\.\d)/gu)) {
         if (m[1].split(".").some((p) => Number(p) > 255)) continue;
         if (!permitido.test(m[1])) achados.push(`${f}: ${m[1]}`);
       }
@@ -326,9 +329,9 @@ describe("anti-vazamento e documentação", () => {
     // O CHANGELOG é gerado pelo release-please e guarda links da época do monorepo.
     for (const f of arquivos.filter((x) => x.endsWith(".md") && x !== "CHANGELOG.md")) {
       const semCodigo = ler(f)
-        .replace(/```[\s\S]*?```/g, "")
-        .replace(/`[^`\n]*`/g, "");
-      for (const m of semCodigo.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) {
+        .replace(/```[\s\S]*?```/gu, "")
+        .replace(/`[^`\n]*`/gu, "");
+      for (const m of semCodigo.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/gu)) {
         const alvo = m[1];
         if (/^([a-z][a-z0-9+.-]*:|#|\/\/)/i.test(alvo)) continue;
         const caminho = decodeURI(alvo.split("#")[0].split("?")[0]);

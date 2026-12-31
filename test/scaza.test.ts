@@ -71,7 +71,7 @@ const chamadas = (f: ReturnType<typeof scaza>) => f.mock.calls.map(([u, i]) => (
 
 describe("configuração da Scaza", () => {
   it("exige usuário e senha e usa a URL de produção por padrão", () => {
-    expect(() => loadScazaConfig({})).toThrow(/SCAZA_USUARIO, SCAZA_SENHA/);
+    expect(() => loadScazaConfig({})).toThrow(/SCAZA_USUARIO, SCAZA_SENHA/u);
     const cfg = loadScazaConfig({ SCAZA_USUARIO: "u", SCAZA_SENHA: "s" });
     expect(cfg.baseUrl).toBe(SCAZA_URL_PADRAO);
     expect(cfg.maskSensitive).toBe(true);
@@ -82,7 +82,7 @@ describe("configuração da Scaza", () => {
     expect(loadScazaConfig({ ...env, SCAZA_URL: "https://apihomologacao.scaza.com.br/integracao/" }).baseUrl).toBe(
       "https://apihomologacao.scaza.com.br/integracao",
     );
-    expect(() => loadScazaConfig({ ...env, SCAZA_URL: "http://api.scaza.com.br/integracao" })).toThrow(/HTTPS/);
+    expect(() => loadScazaConfig({ ...env, SCAZA_URL: "http://api.scaza.com.br/integracao" })).toThrow(/HTTPS/u);
   });
 });
 
@@ -128,24 +128,24 @@ describe("cliente da Scaza", () => {
     const fetchImpl = vi.fn(async (url: string) =>
       url.endsWith("/logar") ? ok({ token1: "t" }) : new Response("negado", { status: 401 }),
     );
-    await expect(new ScazaClient(CFG, fetchImpl).listarImoveis()).rejects.toThrow(/HTTP 401/);
+    await expect(new ScazaClient(CFG, fetchImpl).listarImoveis()).rejects.toThrow(/HTTP 401/u);
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
   it("login recusado não expõe a senha nem o corpo da resposta", async () => {
     const fetchImpl = vi.fn(async () => new Response("usuario integracao senha s3nh4-falsa invalida", { status: 401 }));
     const erro = await new ScazaClient(CFG, fetchImpl).listarImoveis().catch((e: Error) => e);
-    expect(String(erro)).toMatch(/recusou o login/);
+    expect(String(erro)).toMatch(/recusou o login/u);
     expect(String(erro)).not.toContain("s3nh4-falsa");
   });
 
   it("login sem token1 ou com sucesso=false é erro", async () => {
     const semToken = vi.fn(async () => new Response(JSON.stringify({ sucesso: true, resultado: {} })));
-    await expect(new ScazaClient(CFG, semToken).listarImoveis()).rejects.toThrow(/recusou o login/);
+    await expect(new ScazaClient(CFG, semToken).listarImoveis()).rejects.toThrow(/recusou o login/u);
     const falha = vi.fn(async (url: string) =>
       url.endsWith("/logar") ? ok({ token1: "t" }) : new Response(JSON.stringify({ sucesso: false })),
     );
-    await expect(new ScazaClient(CFG, falha).listarImoveis()).rejects.toThrow(/sucesso=false/);
+    await expect(new ScazaClient(CFG, falha).listarImoveis()).rejects.toThrow(/sucesso=false/u);
   });
 
   it("monta o corpo dos POST de leitura com listas vazias e datas nulas por padrão", async () => {
@@ -176,7 +176,7 @@ describe("cliente da Scaza", () => {
 describe("ferramentas da Scaza", () => {
   it("toda ferramenta tem descrição curta e describe() em cada campo, e é somente leitura", () => {
     for (const t of preparar().lista) {
-      expect(t.name).toMatch(/^[a-z]+(_[a-z]+)*_scaza$/);
+      expect(t.name).toMatch(/^[a-z]+(_[a-z]+)*_scaza$/u);
       expect(t.description.length, t.name).toBeGreaterThan(20);
       expect(t.annotations, t.name).toBeUndefined();
       for (const [campo, def] of Object.entries(t.inputShape)) {

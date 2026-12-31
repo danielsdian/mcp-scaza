@@ -53,7 +53,7 @@ describe.each(Object.entries(variantes))("contrato MCP: %s", (_nome, carregar) =
     expect(tools.length).toBeGreaterThan(0);
     const nomes = tools.map((t) => t.name);
     expect(new Set(nomes).size).toBe(nomes.length);
-    for (const n of nomes) expect(n, n).toMatch(/^[a-z]+(_[a-z0-9]+)+$/);
+    for (const n of nomes) expect(n, n).toMatch(/^[a-z]+(_[a-z0-9]+)+$/u);
   });
 
   it("tem descrições concisas (orçamento de tokens)", async () => {
