@@ -81,6 +81,11 @@ As declarações ativas ficam em [`.openvex.json`](.openvex.json); inicialmente 
 - **Menor privilégio:** use um usuário da Scaza dedicado à integração.
 - **Rotação:** troque a senha do usuário de integração ao suspeitar de vazamento, quando alguém com acesso sair da equipe e, no mínimo, uma vez por ano.
 - **Credenciais do projeto:** o workflow de release usa a GitHub App dedicada (`RELEASE_PLEASE_CLIENT_ID` e `RELEASE_PLEASE_APP_PRIVATE_KEY`) para emitir tokens de curta duração; o segredo `RELEASE_PLEASE_TOKEN` (*fine-grained*, só deste repositório, com validade de no máximo um ano) pode ser mantido apenas nos fluxos que ainda dependem dele. Publicação de imagens e atestados usa o `GITHUB_TOKEN` efêmero e OIDC (sem chaves guardadas). Só o mantenedor administra secrets.
+- **Cobertura no Codacy:** o secret `CODACY_PROJECT_TOKEN` é o token de API
+  deste repositório no Codacy. Ele dá acesso total ao repositório pela API v2
+  do Codacy e vale no máximo um ano. O job de análise o usa só para enviar a
+  cobertura; PRs de fork e do Dependabot não o recebem. Para trocar, gere outro
+  no Codacy e grave com o mesmo nome.
 - **Repositório:** ative o *secret scanning* com *push protection* nas configurações do GitHub.
 
 ## LGPD
