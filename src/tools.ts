@@ -54,7 +54,7 @@ const idsTipoConta = z
   .describe("IDs de tipo de conta (listar_cadastros_scaza).");
 const data = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .regex(/^\d{4}-\d{2}-\d{2}$/u)
   .optional();
 
 /** Registro devolvido (campos já projetados pelo conector). */
