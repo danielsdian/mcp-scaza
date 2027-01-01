@@ -107,9 +107,9 @@ export function redigir(texto, chave) {
   let limpo = String(texto ?? "");
   if (chave && chave.length >= 8) limpo = limpo.split(chave).join("***");
   return limpo
-    .replace(/\btdqs_[A-Za-z0-9_-]+/gu, "tdqs_***")
-    .replace(/\b(Bearer)\s+[^\s"',;]+/gi, "$1 ***")
-    .replace(/(authorization["']?\s*[:=]\s*["']?)[^\s"',;]+/gi, "$1***");
+    .replaceAll(/\btdqs_[A-Za-z0-9_-]+/gu, "tdqs_***")
+    .replaceAll(/\b(Bearer)\s+[^\s"',;]+/gi, "$1 ***")
+    .replaceAll(/(authorization["']?\s*[:=]\s*["']?)[^\s"',;]+/gi, "$1***");
 }
 
 function primeiraLinhaUtil(stderr) {
@@ -174,7 +174,7 @@ export function extrairUrlRelatorio(stderr) {
 
 /** Nome-base dos arquivos de saída; o timestamp perde `:` e `.` (inválidos no Windows). */
 export function nomeBase({ conector, modo, timestamp }) {
-  return `${conector}-${modo}-${timestamp.replace(/[:.]/gu, "-")}`;
+  return `${conector}-${modo}-${timestamp.replaceAll(/[:.]/gu, "-")}`;
 }
 
 export function montarMetadados({ conector, modo, totalFerramentas, timestamp, versaoTdqs }) {
@@ -217,9 +217,9 @@ export function resumirResultado(resultado) {
 
 const celula = (v) =>
   String(v ?? "-")
-    .replace(/\s+/gu, " ")
-    .replace(/\\/gu, "\\\\")
-    .replace(/\|/gu, "\\|");
+    .replaceAll(/\s+/gu, " ")
+    .replaceAll(/\\/gu, "\\\\")
+    .replaceAll(/\|/gu, "\\|");
 
 /** Markdown enxuto para o terminal, o arquivo `.md` e o `GITHUB_STEP_SUMMARY`. */
 export function gerarResumoMarkdown({ timestamp, versaoTdqs, resultados, comparacao = null }) {
@@ -271,7 +271,7 @@ function linhasComparacao(c) {
 
 const texto = (v) =>
   String(v ?? "")
-    .replace(/\s+/gu, " ")
+    .replaceAll(/\s+/gu, " ")
     .trim();
 
 function linhasServidor(servidor) {
@@ -332,7 +332,7 @@ export function gerarDetalhesMarkdown(resultados, { piores = 5 } = {}) {
   for (const r of resultados) {
     if (r.score) linhas.push(...linhasConector(r, piores));
   }
-  return `${linhas.join("\n").replace(/\n{3,}/gu, "\n\n")}\n`;
+  return `${linhas.join("\n").replaceAll(/\n{3,}/gu, "\n\n")}\n`;
 }
 
 /**
