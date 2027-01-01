@@ -58,7 +58,7 @@ async function testarFumaca(manifesto, saida) {
     if (process.env[v]) ambiente[v] = process.env[v];
   }
   for (const [variavel, valor] of Object.entries(env)) {
-    ambiente[variavel] = valor.replace(/\$\{user_config\.(\w+)\}/gu, (marca, chave) => campos[chave] ?? marca);
+    ambiente[variavel] = valor.replaceAll(/\$\{user_config\.(\w+)\}/gu, (marca, chave) => campos[chave] ?? marca);
   }
   const client = new Client({ name: "teste-mcpb", version: "0" });
   await client.connect(

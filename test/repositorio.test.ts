@@ -129,7 +129,7 @@ describe("hardening da imagem", () => {
   const ARQ = "docker/node.Dockerfile";
   const instrucoes = () =>
     ler(ARQ)
-      .replace(/\\\n/gu, " ")
+      .replaceAll(/\\\n/gu, " ")
       .split("\n")
       .map((l) => l.trim())
       .filter((l) => l && !l.startsWith("#"));
@@ -329,8 +329,8 @@ describe("anti-vazamento e documentação", () => {
     // O CHANGELOG é gerado pelo release-please e guarda links da época do monorepo.
     for (const f of arquivos.filter((x) => x.endsWith(".md") && x !== "CHANGELOG.md")) {
       const semCodigo = ler(f)
-        .replace(/```[\s\S]*?```/gu, "")
-        .replace(/`[^`\n]*`/gu, "");
+        .replaceAll(/```[\s\S]*?```/gu, "")
+        .replaceAll(/`[^`\n]*`/gu, "");
       for (const m of semCodigo.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/gu)) {
         const alvo = m[1];
         if (/^([a-z][a-z0-9+.-]*:|#|\/\/)/i.test(alvo)) continue;
